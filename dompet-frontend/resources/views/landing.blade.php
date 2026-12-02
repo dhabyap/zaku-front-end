@@ -103,15 +103,15 @@
             </div>
             <div class="mini-balance">
               <div class="mini-bal-label">SALDO BULAN INI</div>
-              <div class="mini-bal-amt">Rp 0</div>
+              <div class="mini-bal-amt">Rp 4.825.000</div>
               <div class="mini-bal-row">
                 <div class="mini-bal-stat" style="margin-right:2px">
                   <div class="mini-bal-stat-l">▲ PEMASUKAN</div>
-                  <div class="mini-bal-stat-v">Rp 0</div>
+                  <div class="mini-bal-stat-v">Rp 8.500.000</div>
                 </div>
                 <div class="mini-bal-stat">
                   <div class="mini-bal-stat-l">▼ PENGELUARAN</div>
-                  <div class="mini-bal-stat-v">Rp 0</div>
+                  <div class="mini-bal-stat-v">Rp 3.675.000</div>
                 </div>
               </div>
             </div>
@@ -130,7 +130,7 @@
                 <div class="mini-tx-n">Gaji bulanan</div>
                 <div class="mini-tx-c">PEMASUKAN</div>
               </div>
-              <div class="mini-tx-a">+Rp 0</div>
+              <div class="mini-tx-a">+Rp 6.500.000</div>
             </div>
           </div>
         </div>
@@ -426,7 +426,7 @@
         </div>
         <div class="testimonial-card">
           <div class="testimonial-stars">★★★★★</div>
-          <div class="testimonial-text"><em>PDF export-nya</em> rapi banget buat arsip keuangan. Ada grafik, breakdown kategori, komparasi bulan lalu. Cocok buat evaluasi bulanan.</div>
+          <div class="testimonial-text">"<em>PDF export-nya</em> rapi banget buat arsip keuangan. Ada grafik, breakdown kategori, komparasi bulan lalu. Cocok buat evaluasi bulanan."</div>
           <div class="testimonial-author">
             <div class="author-avatar">D</div>
             <div>
@@ -530,7 +530,7 @@
             <div class="p-feat"><span class="p-feat-dot"></span> Custom onboarding</div>
           </div>
           <div class="price-card-cta">
-            <a href="{{ url('/register') }}" class="p-btn outline">HUBUNGKAN KAMI</a>
+            <a href="{{ url('/register') }}" class="p-btn outline">HUBUNGI KAMI</a>
           </div>
         </div>
       </div>
@@ -640,8 +640,10 @@ async function fetchPublicStats() {
     const res = await fetch('/api/v1/stats/public');
     const data = await res.json();
     if (data.data) {
-      document.getElementById('stat-users')?.textContent = data.data.users_count?.toLocaleString('id-ID') || '—';
-      document.getElementById('stat-transactions')?.textContent = data.data.transactions_count?.toLocaleString('id-ID') || '—';
+      const usersEl = document.getElementById('stat-users');
+      const txEl = document.getElementById('stat-transactions');
+      if (usersEl) usersEl.textContent = data.data.users_count?.toLocaleString('id-ID') || '—';
+      if (txEl) txEl.textContent = data.data.transactions_count?.toLocaleString('id-ID') || '—';
     }
   } catch (e) {
     console.warn('Stats load failed:', e);
