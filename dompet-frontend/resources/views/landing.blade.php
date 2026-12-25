@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZAKU — Catat Duit, Gak Ribet</title>
 <link rel="icon" type="image/svg+xml" href="{{ asset('zaku-favicon.svg') }}">
-<meta name="description" content="ZAKU — Catat keuanganmu dengan chat. Tanpa form ribet. AI langsung paham dan analisis pengeluaran & pemasukan kamu.">
+<meta name="description" content="ZAKU — Catat keuanganmu dengan chat. Tulis seperti chat, nominal dan kategorinya langsung terisi. Gratis.">
 <meta name="keywords" content="catat keuangan, finance tracker, AI finance, pengeluaran, pemasukan, aplikasi keuangan, zaku">
 <meta name="author" content="ZAKU">
 <meta name="robots" content="index, follow">
@@ -39,13 +39,14 @@
   "applicationCategory": "FinanceApplication",
   "operatingSystem": "Web",
   "url": "https://zaku.abysoft.my.id",
-  "description": "ZAKU — Catat keuanganmu dengan chat. Tanpa form ribet. AI langsung paham dan analisis pengeluaran & pemasukan kamu.",
+  "description": "ZAKU — Catat keuanganmu dengan chat. Tulis seperti chat, nominal dan kategorinya langsung terisi. Gratis.",
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"},
   "inLanguage": "id-ID"
 }
 </script>
 
-<link rel="stylesheet" href="{{ asset('css/landing.css') }}">
+<link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}">
+<script src="{{ asset('js/landing.js') }}?v={{ filemtime(public_path('js/landing.js')) }}"></script>
 </head>
 <body>
 
@@ -55,14 +56,16 @@
     <div class="nav-logo-box">Z</div>
     <div class="nav-logo-text">ZAKU</div>
   </a>
-  <ul class="nav-links">
+  <ul class="nav-links" id="nav-links">
     <li><a href="#how">CARA KERJA</a></li>
     <li><a href="#features">FITUR</a></li>
     <li><a href="#pricing">HARGA</a></li>
+    <li><a href="#faq">FAQ</a></li>
   </ul>
   <div class="nav-right">
     <a href="{{ url('/login') }}" class="nav-login">MASUK</a>
-    <a href="{{ url('/register') }}" class="nav-cta">COBA GRATIS →</a>
+    <a href="{{ url('/register') }}" class="nav-cta">DAFTAR</a>
+    <button type="button" class="nav-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-links">☰</button>
   </div>
 </nav>
 
@@ -74,17 +77,17 @@
 
   <div class="hero-inner">
     <div class="hero-left reveal">
-      <div class="hero-eyebrow">AI FINANCE TRACKER · 2026</div>
+      <div class="hero-eyebrow">PENCATAT KEUANGAN PRIBADI</div>
       <h1 class="hero-h1">
         Catat duit,
         <span class="hero-h1-italic">ngobrol aja.</span>
       </h1>
       <p class="hero-sub">
-        Ketik kayak chat biasa — ZAKU langsung <strong>paham, catat, dan analisis</strong> keuanganmu secara real-time. Gak ada form manual. Gak ada ribet.
+        Tulis <strong>"makan siang 25rb"</strong>, ZAKU yang isi nominal dan kategorinya. Kamu tinggal lihat duitnya lari ke mana.
       </p>
       <div class="hero-btns">
-        <a href="{{ url('/register') }}" class="btn-primary">MULAI GRATIS SEKARANG →</a>
-        <a href="#how" class="btn-ghost">LIHAT CARA KERJANYA ↓</a>
+        <a href="{{ url('/register') }}" class="btn-primary">DAFTAR GRATIS →</a>
+        <a href="#how" class="btn-ghost">LIHAT CARA KERJANYA</a>
       </div>
     </div>
 
@@ -96,41 +99,26 @@
           <div class="phone-screen">
             <div class="mini-header">
               <div>
-                <div class="mini-greet">SELAMAT PAGI ☀️</div>
-                <div class="mini-name">pengguna</div>
+                <div class="mini-name">ZAKU AI</div>
+                <div class="mini-greet">Contoh percakapan</div>
               </div>
-              <div class="mini-av">P</div>
+              <div class="mini-av">AI</div>
+            </div>
+            <div class="mini-chat">
+              <div class="mc-usr">makan siang 25rb</div>
+              <div class="mc-card">
+                <div class="mc-top"><span>🍜 Makan siang</span><b>-Rp 25.000</b></div>
+                <div class="mc-sub">MAKANAN · Hari ini · ✓ Tercatat</div>
+              </div>
+              <div class="mc-usr">gajian 6,5jt</div>
+              <div class="mc-card inc">
+                <div class="mc-top"><span>💰 Gajian</span><b>+Rp 6.500.000</b></div>
+                <div class="mc-sub">GAJI · Hari ini · ✓ Tercatat</div>
+              </div>
             </div>
             <div class="mini-balance">
-              <div class="mini-bal-label">SALDO BULAN INI</div>
-              <div class="mini-bal-amt">Rp 4.825.000</div>
-              <div class="mini-bal-row">
-                <div class="mini-bal-stat" style="margin-right:2px">
-                  <div class="mini-bal-stat-l">▲ PEMASUKAN</div>
-                  <div class="mini-bal-stat-v">Rp 8.500.000</div>
-                </div>
-                <div class="mini-bal-stat">
-                  <div class="mini-bal-stat-l">▼ PENGELUARAN</div>
-                  <div class="mini-bal-stat-v">Rp 3.675.000</div>
-                </div>
-              </div>
-            </div>
-            <div class="mini-tx-label">TRANSAKSI TERAKHIR</div>
-            <div class="mini-tx exp">
-              <div class="mini-tx-ico">🍜</div>
-              <div class="mini-tx-d">
-                <div class="mini-tx-n">Makan siang</div>
-                <div class="mini-tx-c">MAKANAN</div>
-              </div>
-              <div class="mini-tx-a">-Rp 25.000</div>
-            </div>
-            <div class="mini-tx inc">
-              <div class="mini-tx-ico">💰</div>
-              <div class="mini-tx-d">
-                <div class="mini-tx-n">Gaji bulanan</div>
-                <div class="mini-tx-c">PEMASUKAN</div>
-              </div>
-              <div class="mini-tx-a">+Rp 6.500.000</div>
+              <div class="mini-bal-label">SELISIH BULAN INI</div>
+              <div class="mini-bal-amt">Rp 6.475.000</div>
             </div>
           </div>
         </div>
@@ -139,17 +127,17 @@
   </div>
 
   <div class="hero-stats">
-    <div class="hero-stat reveal">
-      <div class="hs-num" id="stat-users">—</div>
-      <div class="hs-label">PENGGUNA AKTIF</div>
+    <div class="hero-stat">
+      <div class="hs-num">Rp 0</div>
+      <div class="hs-label">SEMUA FITUR GRATIS</div>
     </div>
-    <div class="hero-stat reveal">
-      <div class="hs-num" id="stat-transactions">—</div>
-      <div class="hs-label">TRANSAKSI TERCATAT</div>
+    <div class="hero-stat">
+      <div class="hs-num">2 cara</div>
+      <div class="hs-label">CHAT ATAU FORM CEPAT</div>
     </div>
-    <div class="hero-stat reveal">
-      <div class="hs-num">98%</div>
-      <div class="hs-label">AKURASI AI PARSING</div>
+    <div class="hero-stat">
+      <div class="hs-num">CSV, PDF</div>
+      <div class="hs-label">DATA BISA DIUNDUH</div>
     </div>
   </div>
 </section>
@@ -159,16 +147,16 @@
   <div class="marquee-track">
     <div class="m-item">CATAT TANPA RIBET</div>
     <div class="m-item">AI YANG NGERTI KAMU</div>
-    <div class="m-item">INSIGHT REAL-TIME</div>
+    <div class="m-item">INSIGHT PENGELUARAN</div>
     <div class="m-item">BUDGET ALERT OTOMATIS</div>
     <div class="m-item">LAPORAN BULANAN</div>
-    <div class="m-item">GANTI KEBIASAAN BURUK</div>
+    <div class="m-item">TRANSAKSI BERULANG</div>
     <div class="m-item">CATAT TANPA RIBET</div>
     <div class="m-item">AI YANG NGERTI KAMU</div>
-    <div class="m-item">INSIGHT REAL-TIME</div>
+    <div class="m-item">INSIGHT PENGELUARAN</div>
     <div class="m-item">BUDGET ALERT OTOMATIS</div>
     <div class="m-item">LAPORAN BULANAN</div>
-    <div class="m-item">GANTI KEBIASAAN BURUK</div>
+    <div class="m-item">TRANSAKSI BERULANG</div>
   </div>
 </div>
 
@@ -179,7 +167,7 @@
   <div class="section">
     <div class="problem-grid">
       <div class="reveal">
-        <div class="eyebrow">THE PROBLEM</div>
+        <div class="eyebrow">MASALAHNYA</div>
         <h2 class="prob-heading">Kenapa kamu selalu <em>gagal</em> catat keuangan?</h2>
         <p class="prob-desc">Bukan karena kamu males. Tapi karena tool yang ada sekarang terlalu ribet untuk dipakai setiap hari.</p>
       </div>
@@ -187,7 +175,7 @@
         <div class="prob-item reveal">
           <div class="prob-icon">😩</div>
           <div>
-            <div class="prob-title">Form manual itu menyiksa</div>
+            <div class="prob-title">Form panjang itu menyiksa</div>
             <div class="prob-text-desc">Buka app → pilih kategori → ketik nominal → pilih tanggal → simpan. Siapa yang mau lakuin itu tiap habis jajan 15 ribu?</div>
           </div>
         </div>
@@ -201,8 +189,8 @@
         <div class="prob-item reveal">
           <div class="prob-icon">🤖</div>
           <div>
-            <div class="prob-title">Bot Telegram cuma catat, tanpa insight</div>
-            <div class="prob-text-desc">Data masuk, tapi kamu tetap buta soal kondisi keuanganmu. Input doang, analisis nol besar.</div>
+            <div class="prob-title">Bot chat cuma mencatat</div>
+            <div class="prob-text-desc">Data masuk, tapi kamu tetap buta soal kondisi keuanganmu. Gak ada ringkasan, gak ada batas budget.</div>
           </div>
         </div>
       </div>
@@ -216,11 +204,11 @@
 <div class="how-bg section-full" id="how">
   <div class="section-inner">
     <div class="section" style="padding-bottom:0">
-      <div class="eyebrow" style="color:rgba(255,255,255,.2)">HOW IT WORKS</div>
+      <div class="eyebrow" style="color:rgba(255,255,255,.68)">CARA KERJA</div>
       <h2 class="how-heading">Semudah kirim pesan.</h2>
       <p class="how-sub">Tiga langkah. Gak perlu tutorial. Langsung jalan.</p>
     </div>
-    <div style="padding: 0 var(--pad) clamp(80px,10vw,140px);">
+    <div style="padding: 0 var(--pad) var(--space);">
       <div class="steps-grid reveal">
         <div class="step-card">
           <div class="step-num">1</div>
@@ -234,18 +222,21 @@
         </div>
         <div class="step-card">
           <div class="step-num">2</div>
-          <div class="step-tag">AI PROCESS</div>
+          <div class="step-tag">DIPROSES</div>
           <div class="step-title">ZAKU ngerti & langsung catat</div>
-          <div class="step-desc">AI parsing nominal, kategori, dan tipe transaksi — semua otomatis. Plus langsung kasih feedback relevan.</div>
+          <div class="step-desc">Nominal, kategori, dan jenis transaksinya terisi otomatis. Ada yang keliru? Tinggal diedit.</div>
           <div class="step-chat">
-            <div class="sc-bubble ai">✓ Dicatat! Makan siang −Rp 35.000 · MAKANAN<br>Budget makananmu udah 78% bulan ini 👀</div>
+            <div class="sc-bubble ai">✓ Dicatat: Makan siang −Rp 35.000 · MAKANAN</div>
           </div>
         </div>
         <div class="step-card">
           <div class="step-num">3</div>
           <div class="step-tag">DASHBOARD</div>
-          <div class="step-title">Dashboard update real-time</div>
-          <div class="step-desc">Saldo, grafik, kategori, dan insight keuangan — semuanya berubah otomatis. Kondisi keuangan kamu selalu up-to-date tanpa effort.</div>
+          <div class="step-title">Lihat duitnya lari ke mana</div>
+          <div class="step-desc">Selisih bulan ini, pengeluaran per kategori, dan sisa budget langsung ikut berubah di beranda.</div>
+          <div class="step-chat">
+            <div class="sc-bubble ai">MAKANAN 42%<br>TRANSPORTASI 25%<br>TAGIHAN 18%</div>
+          </div>
         </div>
       </div>
     </div>
@@ -260,19 +251,20 @@
     <div class="section">
       <div class="vs-grid">
         <div class="reveal">
-          <div class="eyebrow" style="color:rgba(17,16,16,.35)">COMPARISON</div>
+          <div class="eyebrow" style="color:var(--ink)">PERBANDINGAN</div>
           <h2 class="vs-heading">Beda banget sama bot chat biasa.</h2>
-          <p class="vs-sub">Bot cuma bisa dengar dan catat. ZAKU bisa <strong>dengar, analisis, memperingatkan, dan kasih saran</strong> berdasarkan kondisi keuanganmu saat ini.</p>
-          <div class="sc-bubble ai" style="border-color:var(--ink);background:rgba(17,16,16,.08);color:rgba(17,16,16,.6);font-size:11px;max-width:100%">
-            "Eh, kamu udah hampir over budget buat transportasi bulan ini. Mau saya ingatkan tiap kali input di kategori ini?"
+          <p class="vs-sub">Bot berhenti di mencatat. ZAKU <strong>merangkum, memantau budget, dan memberi peringatan</strong> sebelum kebablasan.</p>
+          <div class="sc-bubble ai" style="border-color:var(--ink);background:var(--white);color:var(--ink);font-size:13px;max-width:100%">
+            🔔 Budget TRANSPORTASI sudah terpakai 80%.
           </div>
-          <div style="margin-top:8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;color:rgba(17,16,16,.35)">ZAKU AI · INSIGHT PROAKTIF</div>
+          <div style="margin-top:8px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;color:rgba(17,16,16,.75)">CONTOH NOTIFIKASI BUDGET</div>
+          <p class="vs-note">*Bot pencatat pada umumnya. Fitur tiap bot bisa berbeda.</p>
         </div>
         <div class="vs-table reveal">
           <div class="vs-head">
             <div class="vs-hcell">FITUR</div>
             <div class="vs-hcell">ZAKU</div>
-            <div class="vs-hcell">BOT</div>
+            <div class="vs-hcell">BOT*</div>
           </div>
           <div class="vs-row hl">
             <div class="vs-cell">Catat transaksi via chat</div>
@@ -280,17 +272,17 @@
             <div class="vs-cell chk">✓</div>
           </div>
           <div class="vs-row">
-            <div class="vs-cell">Dashboard visual real-time</div>
+            <div class="vs-cell">Ringkasan di beranda</div>
             <div class="vs-cell chk">✓</div>
             <div class="vs-cell crs">✗</div>
           </div>
           <div class="vs-row">
-            <div class="vs-cell">Insight & analisis otomatis</div>
+            <div class="vs-cell">Insight pengeluaran</div>
             <div class="vs-cell chk">✓</div>
             <div class="vs-cell crs">✗</div>
           </div>
           <div class="vs-row">
-            <div class="vs-cell">Budget alert cerdas</div>
+            <div class="vs-cell">Peringatan budget 80% dan 100%</div>
             <div class="vs-cell chk">✓</div>
             <div class="vs-cell crs">✗</div>
           </div>
@@ -301,11 +293,6 @@
           </div>
           <div class="vs-row">
             <div class="vs-cell">Laporan PDF bulanan</div>
-            <div class="vs-cell chk">✓</div>
-            <div class="vs-cell crs">✗</div>
-          </div>
-          <div class="vs-row">
-            <div class="vs-cell">AI tahu konteks keuanganmu</div>
             <div class="vs-cell chk">✓</div>
             <div class="vs-cell crs">✗</div>
           </div>
@@ -321,39 +308,39 @@
 <div class="feat-bg section-full" id="features">
   <div class="section-inner">
     <div class="section" style="padding-bottom:0">
-      <div class="eyebrow">FEATURES</div>
-      <h2 class="feat-heading">Lebih dari <em>sekedar catat.</em></h2>
+      <div class="eyebrow">FITUR</div>
+      <h2 class="feat-heading">Lebih dari <em>sekadar catat.</em></h2>
       <p class="feat-sub">Semua yang kamu butuh untuk kontrol keuangan ada di satu tempat.</p>
     </div>
-    <div style="padding: 0 var(--pad) clamp(80px,10vw,140px);">
+    <div style="padding: 0 var(--pad) var(--space);">
       <div class="feat-grid reveal">
         <div class="feat-card c-orange">
           <div class="feat-bg-num">01</div>
-          <div class="feat-tag">CORE FEATURE</div>
+          <div class="feat-tag">CATAT</div>
           <span class="feat-ico">💬</span>
-          <div class="feat-title">AI Chat Input</div>
-          <div class="feat-desc">Ketik pakai bahasa sehari-hari. "Habis makan 25rb" langsung tersimpan dengan kategori, nominal, dan tanggal yang tepat. Akurasi 98%.</div>
+          <div class="feat-title">Catat lewat chat</div>
+          <div class="feat-desc">Ketik pakai bahasa sehari-hari. "Habis makan 25rb" langsung tersimpan lengkap dengan nominal dan kategorinya.</div>
         </div>
         <div class="feat-card c-yellow">
           <div class="feat-bg-num">02</div>
-          <div class="feat-tag">VISUALIZATION</div>
+          <div class="feat-tag">PANTAU</div>
           <span class="feat-ico">📊</span>
-          <div class="feat-title">Dashboard Real-time</div>
-          <div class="feat-desc">Saldo, pengeluaran per kategori, dan tren keuangan — semua dalam satu layar yang langsung update setiap ada transaksi baru.</div>
+          <div class="feat-title">Beranda yang jelas</div>
+          <div class="feat-desc">Pemasukan, pengeluaran, dan kategori terbesar bulan ini ada di satu layar.</div>
         </div>
         <div class="feat-card c-green">
           <div class="feat-bg-num">03</div>
-          <div class="feat-tag">INTELLIGENCE</div>
+          <div class="feat-tag">PAHAMI</div>
           <span class="feat-ico">🧠</span>
-          <div class="feat-title">Insight Proaktif</div>
-          <div class="feat-desc">ZAKU tahu kalau pengeluaran transportasimu naik 40% minggu ini — dan kasih tahu kamu sebelum kamu sadar sendiri.</div>
+          <div class="feat-title">Insight pengeluaran</div>
+          <div class="feat-desc">ZAKU menunjukkan kategori dan transaksi yang paling banyak makan uang kamu bulan ini.</div>
         </div>
         <div class="feat-card c-blue">
           <div class="feat-bg-num">04</div>
-          <div class="feat-tag">ALERT SYSTEM</div>
+          <div class="feat-tag">JAGA</div>
           <span class="feat-ico">⚠️</span>
-          <div class="feat-title">Budget Health Score</div>
-          <div class="feat-desc">Skor risiko keuangan real-time. Tahu persis kapan harus rem pengeluaran sebelum dompet jebol di akhir bulan.</div>
+          <div class="feat-title">Budget per kategori</div>
+          <div class="feat-desc">Pasang batas per kategori. ZAKU memberi tahu saat terpakai 80% dan 100%.</div>
         </div>
       </div>
 
@@ -361,97 +348,16 @@
         <div class="feat-card-2 reveal">
           <div class="feat-card-2-ico">📄</div>
           <div>
-            <div class="feat-card-2-title">Laporan PDF Bulanan</div>
-            <div class="feat-card-2-desc">Export laporan keuangan lengkap dalam format PDF yang rapi. Ada grafik, breakdown kategori, dan perbandingan bulan sebelumnya.</div>
+            <div class="feat-card-2-title">Laporan bulanan PDF</div>
+            <div class="feat-card-2-desc">Unduh ringkasan bulanan: pemasukan, pengeluaran per kategori, dan lima pengeluaran terbesar.</div>
           </div>
         </div>
         <div class="feat-card-2 reveal">
           <div class="feat-card-2-ico">🔄</div>
           <div>
-            <div class="feat-card-2-title">Recurring Transaction</div>
-            <div class="feat-card-2-desc">AI mendeteksi pola transaksi rutin dan otomatis sarankan reminder. Tagihan bulanan tidak akan pernah kelewat lagi.</div>
+            <div class="feat-card-2-title">Transaksi berulang</div>
+            <div class="feat-card-2-desc">Atur sekali untuk gaji, kos, atau langganan. ZAKU mencatatnya otomatis tiap hari, minggu, bulan, atau tahun.</div>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ================================================================
-     QUOTE
-============================================================== -->
-<!-- ================================================================
-     SOCIAL PROOF / TESTIMONIALS
-============================================================= -->
-<div class="testimonial-bg section-full">
-  <div class="section-inner">
-    <div class="section">
-      <div class="reveal">
-        <div class="eyebrow">SOCIAL PROOF</div>
-        <h2 class="testimonial-heading">Apa kata <em>pengguna ZAKU</em>?</h2>
-      </div>
-      <div class="testimonial-grid reveal">
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <div class="testimonial-text">"Akhirnya bisa tau duit ku pergi kemana. Chat aja, ZAKU yang ngurus sisanya. Budget alert-nya bener-bener nyelamatkan akhir bulan!"</div>
-          <div class="testimonial-author">
-            <div class="author-avatar">R</div>
-            <div>
-              <div class="author-name">Rizki Pratama</div>
-              <div class="author-meta">Freelancer • 6 bln pakai</div>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <div class="testimonial-text">"Dulu pake spreadsheet, minggu ke-2 udah males. Sekarang cuma chat, udah auto categorize. Insight bulanan bikin sadar belanja pemborosan."</div>
-          <div class="testimonial-author">
-            <div class="author-avatar">S</div>
-            <div>
-              <div class="author-name">Siti Rahma</div>
-              <div class="author-meta">Karyawan • 4 bln pakai</div>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <div class="testimonial-text">"Fitur recurring transaction favorit. Tagihan listrik, internet, langganan — ZAKU yang ingetin. Gak pernah kelewat bayar lagi."</div>
-          <div class="testimonial-author">
-            <div class="author-avatar">A</div>
-            <div>
-              <div class="author-name">Andi Wijaya</div>
-              <div class="author-meta">Startup Founder • 8 bln pakai</div>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <div class="testimonial-text">"<em>PDF export-nya</em> rapi banget buat arsip keuangan. Ada grafik, breakdown kategori, komparasi bulan lalu. Cocok buat evaluasi bulanan."</div>
-          <div class="testimonial-author">
-            <div class="author-avatar">D</div>
-            <div>
-              <div class="author-name">Dewi Lestari</div>
-              <div class="author-meta">Account Manager • 3 bln pakai</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="trust-stats reveal">
-        <div class="trust-stat">
-          <div class="trust-num">2,847</div>
-          <div class="trust-label">Pengguna Aktif</div>
-        </div>
-        <div class="trust-stat">
-          <div class="trust-num">142K+</div>
-          <div class="trust-label">Transaksi Tercatat</div>
-        </div>
-        <div class="trust-stat">
-          <div class="trust-num">98%</div>
-          <div class="trust-label">Akurasi AI</div>
-        </div>
-        <div class="trust-stat">
-          <div class="trust-num">4.9/5</div>
-          <div class="trust-label">Rating App Store</div>
         </div>
       </div>
     </div>
@@ -465,74 +371,64 @@
   <div class="section-inner">
     <div class="section">
       <div class="reveal">
-        <div class="eyebrow price-eyebrow">PRICING</div>
-        <h2 class="price-heading">Pilih yang pas buat kamu.</h2>
-        <p class="price-sub">Semua fitur inti gratis selamanya. Upgrade kalau butuh lebih.</p>
+        <div class="eyebrow price-eyebrow">HARGA</div>
+        <h2 class="price-heading">Gratis, semua fiturnya.</h2>
+        <p class="price-sub">Semua yang ada di ZAKU saat ini bisa langsung kamu pakai.</p>
       </div>
-      <div class="price-grid reveal">
-        <div class="price-card">
-          <div class="price-card-top">
-            <div class="p-plan">GRATIS <span class="p-badge">POPULER</span></div>
-            <div class="p-price">Rp 0<span>/bln</span></div>
-            <p class="p-desc">Cukup buat kebanyakan orang.</p>
-          </div>
-          <div class="price-feats">
-            <div class="p-feat"><span class="p-feat-dot"></span> AI Chat Input unlimited</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Dashboard real-time</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Insight & analisis otomatis</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Budget health score</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Kategori & tag custom</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Export CSV</div>
-            <div class="p-feat dim"><span class="p-feat-dot"></span> Laporan PDF bulanan</div>
-            <div class="p-feat dim"><span class="p-feat-dot"></span> Recurring transaction</div>
-            <div class="p-feat dim"><span class="p-feat-dot"></span> Prioritas support</div>
-          </div>
-          <div class="price-card-cta">
-            <a href="{{ url('/register') }}" class="p-btn fill">MULAI GRATIS</a>
-          </div>
+      <div class="price-one reveal">
+        <div>
+          <div class="p-price">Rp 0</div>
+          <p class="p-desc">Tanpa kartu kredit dan tanpa masa percobaan.</p>
+          <a href="{{ url('/register') }}" class="p-btn fill">DAFTAR GRATIS</a>
         </div>
-        <div class="price-card popular">
-          <div class="price-card-top">
-            <div class="p-plan">PRO</div>
-            <div class="p-price">Rp 49.000<span>/bln</span></div>
-            <p class="p-desc">Buat power user yang butuh kontrol penuh.</p>
-          </div>
-          <div class="price-feats">
-            <div class="p-feat"><span class="p-feat-dot"></span> Semua fitur Gratis</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Laporan PDF bulanan</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Recurring transaction</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Multi-device sync</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Custom categories unlimited</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Advanced insights</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Prioritas email support</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Data export lengkap</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Early access fitur baru</div>
-          </div>
-          <div class="price-card-cta">
-            <a href="{{ url('/register') }}" class="p-btn fill">UPGRADE KE PRO</a>
-          </div>
+        <div class="price-one-feats">
+          <div class="p-feat"><span class="p-feat-dot"></span> Catat lewat chat atau form cepat</div>
+          <div class="p-feat"><span class="p-feat-dot"></span> Budget per kategori dan peringatannya</div>
+          <div class="p-feat"><span class="p-feat-dot"></span> Transaksi berulang otomatis</div>
+          <div class="p-feat"><span class="p-feat-dot"></span> Insight dan rekap bulanan</div>
+          <div class="p-feat"><span class="p-feat-dot"></span> Unduh CSV dan PDF</div>
+          <div class="p-feat"><span class="p-feat-dot"></span> Bisa dipakai di HP dan laptop</div>
         </div>
-        <div class="price-card">
-          <div class="price-card-top">
-            <div class="p-plan">TIM</div>
-            <div class="p-price">Rp 129.000<span>/bln</span></div>
-            <p class="p-desc">Buat tim/keluarga yang kelola keuangan bareng.</p>
-          </div>
-          <div class="price-feats">
-            <div class="p-feat"><span class="p-feat-dot"></span> Semua fitur Pro</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Hingga 5 anggota</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Shared budgets & wallets</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Team insights</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Role-based access</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Audit log aktivitas</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Dedicated support</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> SSO (coming soon)</div>
-            <div class="p-feat"><span class="p-feat-dot"></span> Custom onboarding</div>
-          </div>
-          <div class="price-card-cta">
-            <a href="{{ url('/register') }}" class="p-btn outline">HUBUNGI KAMI</a>
-          </div>
-        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     FAQ SECTION
+============================================================== -->
+<div class="faq-bg section-full" id="faq">
+  <div class="section-inner">
+    <div class="section">
+      <div class="reveal">
+        <div class="eyebrow">FAQ</div>
+        <h2 class="faq-heading">Pertanyaan yang <em>sering ditanya.</em></h2>
+      </div>
+      <div class="faq-grid reveal">
+        <details class="faq-item">
+          <summary class="faq-question">Beneran gratis?<span class="faq-icon" aria-hidden="true">▼</span></summary>
+          <div class="faq-answer"><p>Ya. Semua fitur yang ada saat ini gratis, tanpa kartu kredit dan tanpa masa percobaan.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">Harus selalu lewat chat?<span class="faq-icon" aria-hidden="true">▼</span></summary>
+          <div class="faq-answer"><p>Enggak. Ada form cepat: isi nominal, pilih kategori, simpan.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">Kalau AI salah catat gimana?<span class="faq-icon" aria-hidden="true">▼</span></summary>
+          <div class="faq-answer"><p>Hasilnya langsung terlihat setelah dicatat. Kamu bisa mengubah atau menghapusnya kapan saja.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">Data keuangan aman gak?<span class="faq-icon" aria-hidden="true">▼</span></summary>
+          <div class="faq-answer"><p>Koneksi ke ZAKU memakai HTTPS dan password disimpan dalam bentuk hash. ZAKU tidak meminta nomor rekening, PIN, atau akses ke bank kamu.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">Bisa pakai di HP & laptop bareng?<span class="faq-icon" aria-hidden="true">▼</span></summary>
+          <div class="faq-answer"><p>Bisa. ZAKU jalan di browser. Login dengan akun yang sama, datanya ikut.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-question">Datanya bisa diambil?<span class="faq-icon" aria-hidden="true">▼</span></summary>
+          <div class="faq-answer"><p>Bisa. Unduh semua transaksi sebagai CSV, atau rekap bulanan sebagai PDF.</p></div>
+        </details>
       </div>
     </div>
   </div>
@@ -547,56 +443,12 @@
       <div class="cta-inner reveal">
         <div>
           <h2 class="cta-heading">Mulai catat duit <em>hari ini.</em></h2>
-          <p class="cta-note">Gak perlu kartu kredit. Gak perlu setup lama. Cuma butuh 30 detik.</p>
+          <p class="cta-note">Buat akun, tulis satu transaksi, langsung kelihatan hasilnya.</p>
         </div>
         <div class="cta-right">
-          <a href="{{ url('/register') }}" class="btn-cta-big">DAFTAR GRATIS SEKARANG →</a>
+          <a href="{{ url('/register') }}" class="btn-cta-big">DAFTAR GRATIS →</a>
           <a href="{{ url('/login') }}" class="btn-cta-login">SUDAH PUNYA AKUN? MASUK</a>
         </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ================================================================
-     FAQ SECTION
-============================================================== -->
-<div class="faq-bg section-full">
-  <div class="section-inner">
-    <div class="section">
-      <div class="reveal">
-        <div class="eyebrow">FAQ</div>
-        <h2 class="faq-heading">Pertanyaan yang <em>sering ditanya.</em></h2>
-      </div>
-      <div class="faq-grid reveal">
-        <details class="faq-item">
-          <summary class="faq-question">Gratisnya sampe kapan?<span class="faq-icon">▼</span></summary>
-          <div class="faq-answer"><p>Selamanya. Plan Gratis gak ada batas waktu, gak ada trial, gak perlu kartu kredit. Kamu bisa pakai fitur inti (AI chat, dashboard, insight, budget score) tanpa bayar apa-apa.</p></div>
-        </details>
-        <details class="faq-item">
-          <summary class="faq-question">Data keuangan aman gak?<span class="faq-icon">▼</span></summary>
-          <div class="faq-answer"><p>Aman. Data dienkripsi di transit (HTTPS) dan at-rest. Kami gak pernah jual data ke pihak ketiga. Kamu bisa export & hapus data kapan aja dari pengaturan.</p></div>
-        </details>
-        <details class="faq-item">
-          <summary class="faq-question">Bisa pakai di HP & laptop bareng?<span class="faq-icon">▼</span></summary>
-          <div class="faq-answer"><p>Bisa. ZAKU web-based, jalan di browser manapun. Data sinkron real-time lewat cloud. Login di HP, laptop, tablet — semuanya sama.</p></div>
-        </details>
-        <details class="faq-item">
-          <summary class="faq-question">AI-nya akurat beneran?<span class="faq-icon">▼</span></summary>
-          <div class="faq-answer"><p>98% akurasi untuk parsing nominal, kategori, & tipe transaksi bahasa Indonesia sehari-hari. Kalau AI salah, kamu bisa edit manual — ZAKU belajar dari koreksimu.</p></div>
-        </details>
-        <details class="faq-item">
-          <summary class="faq-question">Bedanya Gratis & Pro apa?<span class="faq-icon">▼</span></summary>
-          <div class="faq-answer"><p>Gratis: fitur inti semua ada. Pro tambah: PDF export, recurring transaction, multi-device sync, advanced insights, prioritas support. Upgrade kapan aja, downgrade juga bebas.</p></div>
-        </details>
-        <details class="faq-item">
-          <summary class="faq-question">Bisa import data dari app lain?<span class="faq-icon">▼</span></summary>
-          <div class="faq-answer"><p>Saat ini support import CSV. Format standar: Tanggal, Deskripsi, Kategori, Tipe (income/expense), Jumlah. Fitur import Excel/Google Sheets coming soon.</p></div>
-        </details>
-        <details class="faq-item">
-          <summary class="faq-question">Gak suka, bisa hapus akun?<span class="faq-icon">▼</span></summary>
-          <div class="faq-answer"><p>Bisa. Di Settings → Hapus Akun. Semua data dihapus permanen dalam 24 jam. Gak ada jejak, gak ada retensi paksa.</p></div>
-        </details>
       </div>
     </div>
   </div>
@@ -613,43 +465,11 @@
   <ul class="foot-links">
     <li><a href="#features">Fitur</a></li>
     <li><a href="#pricing">Harga</a></li>
-    <li><a href="/changelogs">Changelog</a></li>
-    <li><a href="/privacy">Kebijakan Privasi</a></li>
-    <li><a href="/terms">Syarat & Ketentuan</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="/changelogs">Yang baru</a></li>
   </ul>
-  <div class="foot-copy">© 2026 ZAKU. Dibangun dengan ❤️ di Indonesia.</div>
+  <div class="foot-copy">© {{ date('Y') }} ZAKU. Dibangun dengan ❤️ di Indonesia.</div>
 </footer>
 
-<script>
-// Reveal animation on scroll
-const revealElements = document.querySelectorAll('.reveal');
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('in');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-
-revealElements.forEach(el => revealObserver.observe(el));
-
-// Fetch public stats for hero
-async function fetchPublicStats() {
-  try {
-    const res = await fetch('/api/v1/stats/public');
-    const data = await res.json();
-    if (data.data) {
-      const usersEl = document.getElementById('stat-users');
-      const txEl = document.getElementById('stat-transactions');
-      if (usersEl) usersEl.textContent = data.data.users_count?.toLocaleString('id-ID') || '—';
-      if (txEl) txEl.textContent = data.data.transactions_count?.toLocaleString('id-ID') || '—';
-    }
-  } catch (e) {
-    console.warn('Stats load failed:', e);
-  }
-}
-fetchPublicStats();
-</script>
 </body>
 </html>

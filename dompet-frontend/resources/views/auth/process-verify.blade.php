@@ -11,8 +11,8 @@
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
             </div>
-            <div class="reg-title" style="font-size:24px;color:var(--ink);">Memverifikasi...</div>
-            <div style="font-family:var(--font-mono);font-size:11px;color:rgba(17,16,16,.5);">Sedang memverifikasi email Anda, mohon tunggu sebentar.</div>
+            <div class="reg-title" style="font-size:24px;color:var(--text);">Memverifikasi...</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">Sedang memverifikasi email Anda, mohon tunggu sebentar.</div>
         </div>
 
         <div x-show="status === 'success'" style="display:none;flex-direction:column;align-items:center;gap:16px;">
@@ -21,8 +21,8 @@
                     <path d="M5 13l4 4L19 7"/>
                 </svg>
             </div>
-            <div class="reg-title" style="font-size:24px;color:var(--ink);">Berhasil!</div>
-            <div style="font-family:var(--font-mono);font-size:11px;color:rgba(17,16,16,.5);">Email Anda telah berhasil diverifikasi. Mengalihkan ke halaman utama...</div>
+            <div class="reg-title" style="font-size:24px;color:var(--text);">Berhasil!</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">Email Anda telah berhasil diverifikasi. Mengalihkan ke halaman utama...</div>
         </div>
 
         <div x-show="status === 'error'" style="display:none;flex-direction:column;align-items:center;gap:16px;">
@@ -31,8 +31,8 @@
                     <path d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </div>
-            <div class="reg-title" style="font-size:24px;color:var(--ink);">Verifikasi Gagal</div>
-            <div style="font-family:var(--font-mono);font-size:11px;color:rgba(17,16,16,.5);" x-text="errorMessage"></div>
+            <div class="reg-title" style="font-size:24px;color:var(--text);">Verifikasi Gagal</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);" x-text="errorMessage"></div>
             <a href="/verify-email" class="btn-main alt" style="margin-top:8px;">KIRIM ULANG TAUTAN →</a>
         </div>
 

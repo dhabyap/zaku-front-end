@@ -9,7 +9,7 @@
         <div class="hist-sub">SEMUA TRANSAKSI KAMU</div>
       </div>
       <div>
-        <button class="btn btn-secondary btn-sm" @click="exportCsv()" style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:1px;padding:6px 12px;border:1.5px solid var(--ink);background:var(--paper);cursor:pointer;box-shadow:2px 2px 0 var(--ink);">
+        <button class="btn btn-secondary btn-sm" @click="exportCsv()" style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:1px;padding:6px 12px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;box-shadow:2px 2px 0 var(--ink);">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           EXPORT CSV
         </button>
@@ -27,15 +27,15 @@
         <button class="fpill" @click="setFilter(cat, $el)" x-text="cat"></button>
       </template>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;padding:0 16px 8px;font-family:var(--font-mono);font-size:10px;">
-      <span style="letter-spacing:1.5px;color:rgba(17,16,16,.4);">TANGGAL</span>
+    <div style="display:flex;align-items:center;gap:8px;padding:0 16px 8px;font-family:var(--font-mono);font-size:11px;">
+      <span style="letter-spacing:1px;color:var(--muted);">TANGGAL</span>
       <input type="date" :value="dateFrom" @change="setDateRange($event.target.value, dateTo)"
-        style="font-family:var(--font-mono);font-size:11px;padding:5px 8px;border:1.5px solid var(--border-color, rgba(17,16,16,.15));background:var(--paper);color:var(--ink);cursor:pointer;">
-      <span style="color:rgba(17,16,16,.3);">—</span>
+        style="font-family:var(--font-mono);font-size:11px;padding:5px 8px;border:1.5px solid var(--border-color, var(--line-soft));background:var(--paper);color:var(--text);cursor:pointer;">
+      <span style="color:var(--muted);">—</span>
       <input type="date" :value="dateTo" @change="setDateRange(dateFrom, $event.target.value)"
-        style="font-family:var(--font-mono);font-size:11px;padding:5px 8px;border:1.5px solid var(--border-color, rgba(17,16,16,.15));background:var(--paper);color:var(--ink);cursor:pointer;">
+        style="font-family:var(--font-mono);font-size:11px;padding:5px 8px;border:1.5px solid var(--border-color, var(--line-soft));background:var(--paper);color:var(--text);cursor:pointer;">
       <button x-show="dateFrom || dateTo" @click="setDateRange('', '')"
-        style="font-family:var(--font-mono);font-size:9px;letter-spacing:1px;color:var(--punch);background:none;border:none;cursor:pointer;padding:4px 6px;">RESET</button>
+        style="font-family:var(--font-mono);font-size:11px;letter-spacing:1px;color:var(--expense);background:none;border:none;cursor:pointer;padding:4px 6px;">RESET</button>
     </div>
   </div>
 
@@ -60,7 +60,8 @@
         </div>
     </template>
     <div class="data-state data-state-empty" x-show="hasLoaded && transactions.length === 0 && !error" role="status" aria-live="polite">
-      <p>Belum ada transaksi untuk ditampilkan.</p>
+      <p x-text="isFiltered ? 'Tidak ada transaksi yang cocok. Coba ubah pencarian, filter, atau tanggal.' : 'Belum ada transaksi. Yang kamu catat akan muncul di sini.'"></p>
+      <a class="btn-tiny" href="/manual-input" x-show="!isFiltered">CATAT TRANSAKSI</a>
     </div>
     <template x-if="transactions.length > 0">
         <div class="tx-rows">
@@ -72,7 +73,7 @@
                     </div>
                     <template x-for="trx in group" :key="trx.id">
                         <div class="tx-row" :class="trx.type" @click="openDetail(trx, $event.currentTarget)" @keydown.enter.prevent="openDetail(trx, $event.currentTarget)" @keydown.space.prevent="openDetail(trx, $event.currentTarget)" role="button" tabindex="0" :aria-label="'Lihat detail transaksi ' + trx.description" :aria-haspopup="'dialog'" :aria-expanded="detailOpen && detailTarget?.id === trx.id">
-                            <div class="tx-ico"><span x-text="getEmoji(trx.category_name)"></span><div class="tx-ico-dot"></div></div>
+                            <div class="tx-ico"><span x-text="trx.category_icon || getEmoji(trx.category_name)"></span><div class="tx-ico-dot"></div></div>
                             <div class="tx-info">
                                 <div class="tx-name" x-text="trx.description"></div>
                                 <div class="tx-meta">
@@ -107,13 +108,8 @@
     </div>
     <div class="pag-controls">
       <button class="pag-btn arrow" @click="loadPage(currentPage-1)" :disabled="loading || currentPage<=1">‹</button>
-      <template x-for="p in paginationNumbers()" :key="p">
-        <template x-if="p === '...'">
-          <span class="pag-dots">···</span>
-        </template>
-        <template x-if="p !== '...'">
-          <button class="pag-btn" :class="{'on': p === currentPage}" @click="loadPage(p)" :disabled="loading" x-text="p"></button>
-        </template>
+      <template x-for="p in paginationNumbers()" :key="p.key">
+        <button class="pag-btn" :class="{'on': p.page === currentPage, 'dots': !p.page}" @click="p.page && loadPage(p.page)" :disabled="loading || !p.page" x-text="p.page || '···'"></button>
       </template>
       <button class="pag-btn arrow" @click="loadPage(currentPage+1)" :disabled="loading || currentPage>=lastPage">›</button>
     </div>

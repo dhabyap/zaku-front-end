@@ -27,7 +27,7 @@ export function registerChat(Alpine) {
             this.messages.push({
                 role: 'ai',
                 html: true,
-                content: 'Halo, <strong>' + userName + '</strong>! 👋 Saya ZAKU AI, asisten keuangan pribadimu.<br><br>Kamu bisa catat pengeluaran atau pemasukan langsung lewat chat ini. Contoh:<br><em>"Makan siang bakso 25rb"</em><br><em>"Dapat transfer freelance 500rb"</em>',
+                content: 'Halo, <strong>' + this.escapeHtml(userName) + '</strong>! 👋 Saya ZAKU AI, asisten keuangan pribadimu.<br><br>Kamu bisa catat pengeluaran atau pemasukan langsung lewat chat ini. Contoh:<br><em>"Makan siang bakso 25rb"</em><br><em>"Dapat transfer freelance 500rb"</em>',
                 time: this.now()
             });
             this.scrollBottom();

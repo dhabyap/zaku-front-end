@@ -1,7 +1,6 @@
-const CACHE_NAME = 'zaku-pwa-v2';
+const CACHE_NAME = 'zaku-pwa-v3';
 const ASSETS_TO_CACHE = [
   '/',
-  '/dashboard',
   '/zaku-favicon.svg',
   '/site.webmanifest',
   '/icons/icon-72.png',
@@ -39,14 +38,12 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Only handle GET requests and skip API requests
-  if (event.request.method !== 'GET' || event.request.url.includes('/v1/')) {
+  // Same-origin GET only: API calls and fonts go straight to the network.
+  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) {
     return;
   }
 
   event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request);
-    })
+    fetch(event.request).catch(async () => (await caches.match(event.request)) || Response.error())
   );
 });

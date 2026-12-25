@@ -9,7 +9,7 @@
             <div class="chat-ai-online"><div class="online-dot"></div>Online · siap mencatat</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-            <a href="/manual-input" style="background:var(--punch-2);border:2px solid var(--punch-2);color:var(--ink);font-family:var(--font-mono);font-size:9px;font-weight:500;padding:6px 10px;text-decoration:none;display:flex;align-items:center;gap:4px;">
+            <a href="/manual-input" style="background:var(--punch-2);border:2px solid var(--punch-2);color:var(--text);font-family:var(--font-mono);font-size:11px;font-weight:500;padding:6px 10px;text-decoration:none;display:flex;align-items:center;gap:4px;">
                 <span>+</span> INPUT MANUAL
             </a>
             <button class="chat-clear-btn" @click="clearChat()">HAPUS</button>
@@ -29,7 +29,7 @@
         <div class="msg ai" x-show="loading" style="display: none;" id="typing">
             <div class="msg-bub" style="display:flex;align-items:center;gap:8px;">
                 <div class="dots"><span></span><span></span><span></span></div>
-                <span style="font-size:11px;color:rgba(17,16,16,.5);font-family:var(--font-mono);">ZAKU sedang memproses...</span>
+                <span style="font-size:11px;color:var(--muted);font-family:var(--font-mono);">ZAKU sedang memproses...</span>
             </div>
         </div>
     </div>

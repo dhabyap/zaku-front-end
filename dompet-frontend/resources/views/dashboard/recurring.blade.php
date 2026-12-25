@@ -20,13 +20,13 @@
                     <div class="budget-card-skeleton" style="margin-bottom:12px;">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                             <div style="display:flex;align-items:center;gap:10px;">
-                                <div style="width:36px;height:36px;border-radius:10px;background:rgba(17,16,16,.08);"></div>
+                                <div style="width:36px;height:36px;border-radius:10px;background:var(--fill);"></div>
                                 <div>
-                                    <div style="width:120px;height:12px;background:rgba(17,16,16,.08);border-radius:4px;margin-bottom:6px;"></div>
-                                    <div style="width:80px;height:10px;background:rgba(17,16,16,.06);border-radius:4px;"></div>
+                                    <div style="width:120px;height:12px;background:var(--fill);border-radius:4px;margin-bottom:6px;"></div>
+                                    <div style="width:80px;height:10px;background:var(--fill);border-radius:4px;"></div>
                                 </div>
                             </div>
-                            <div style="width:40px;height:14px;background:rgba(17,16,16,.08);border-radius:4px;"></div>
+                            <div style="width:40px;height:14px;background:var(--fill);border-radius:4px;"></div>
                         </div>
                     </div>
                 </template>
@@ -37,8 +37,8 @@
         <template x-if="!loading && items.length === 0">
             <div class="budget-empty-state">
                 <div style="font-size:48px;margin-bottom:16px;">🔁</div>
-                <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:8px;">Belum ada transaksi berulang</div>
-                <div style="font-family:'DM Mono',monospace;font-size:12px;color:rgba(17,16,16,.5);margin-bottom:20px;">Atur transaksi yang otomatis berulang tiap hari, minggu, atau bulan.</div>
+                <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;">Belum ada transaksi berulang</div>
+                <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:20px;">Atur transaksi yang otomatis berulang tiap hari, minggu, atau bulan.</div>
                 <button class="btn-budget-add" @click="openForm()">+ TAMBAH TRANSAKSI BERULANG</button>
             </div>
         </template>
@@ -52,7 +52,7 @@
                     <div class="budget-card">
                         <div class="budget-card-top">
                             <div class="budget-card-info">
-                                <div class="budget-card-icon" x-text="getEmoji(r.category?.name)"></div>
+                                <div class="budget-card-icon" x-text="r.category?.icon || getEmoji(r.category?.name)"></div>
                                 <div>
                                     <div class="budget-card-name" x-text="r.description || 'Tanpa deskripsi'"></div>
                                     <div class="budget-card-period" x-text="frequencyLabel(r) + ' · ' + r.category?.name"></div>
@@ -66,15 +66,15 @@
                         </div>
                         <div class="budget-card-amount"
                              :class="r.type === 'income' ? '' : ''"
-                             style="color:var(--ink);"
+                             style="color:var(--text);"
                              x-text="(r.type === 'income' ? '+' : '−') + ' Rp ' + formatNumber(r.amount_cents)"></div>
-                        <div style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(17,16,16,.5);margin-top:6px;display:flex;gap:8px;align-items:center;">
+                        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-top:6px;display:flex;gap:8px;align-items:center;">
                             <span style="letter-spacing:1px;"
                                   :class="r.type === 'income' ? '' : ''"
                                   x-text="r.type === 'income' ? '↑ PEMASUKAN' : '↓ PENGELUARAN'"></span>
                             <span>·</span>
                             <span x-text="'Berikutnya: ' + formatDate(r.next_execution_date)"></span>
-                            <span x-show="r.status !== 'active'" style="color:var(--punch);font-weight:500;" x-text="'[' + r.status.toUpperCase() + ']'"></span>
+                            <span x-show="r.status !== 'active'" style="color:var(--expense);font-weight:500;" x-text="'[' + r.status.toUpperCase() + ']'"></span>
                         </div>
                     </div>
                 </template>
@@ -134,7 +134,7 @@
             </div>
 
             <div class="field">
-                <label>TANGGAL AKHIR <span style="font-size:9px;opacity:.5;">(opsional)</span></label>
+                <label>TANGGAL AKHIR <span style="font-size:11px;opacity:.5;">(opsional)</span></label>
                 <input type="date" x-model="form.end_date" class="field-input">
             </div>
 

@@ -17,8 +17,8 @@
 
             {{-- Monthly Budget --}}
             <div class="settings-section">
-                <div class="settings-section-title">BUDGET BULANAN</div>
-                <div class="settings-section-desc">Batas pengeluaran per bulan untuk tracking budget.</div>
+                <div class="settings-section-title">BATAS TOTAL SEBULAN</div>
+                <div class="settings-section-desc">Maksimal belanja sebulan untuk semua kategori.</div>
                 <div class="field" style="margin-top:12px;">
                     <label>NOMINAL (Rp)</label>
                     <input type="number" x-model.number="form.monthly_budget" placeholder="6000000" min="0" class="field-input">
@@ -45,16 +45,16 @@
 
                 <div class="settings-toggle-row" style="margin-top:12px;">
                     <div style="flex:1;">
-                        <div style="font-size:14px;font-weight:700;color:var(--ink);">Notifikasi Budget</div>
-                        <div style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(17,16,16,.5);">Peringatan dibuat saat pengeluaran mencapai 80% dan 100% budget, lalu muncul di lonceng notifikasi.</div>
+                        <div style="font-size:14px;font-weight:700;color:var(--text);">Notifikasi Budget</div>
+                        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">Peringatan dibuat saat pengeluaran mencapai 80% dan 100% budget, lalu muncul di lonceng notifikasi.</div>
                     </div>
                     <span class="settings-feature-status">OTOMATIS</span>
                 </div>
 
                 <div class="settings-toggle-row">
                     <div style="flex:1;">
-                        <div style="font-size:14px;font-weight:700;color:var(--ink);">Notifikasi Email</div>
-                        <div style="font-family:'DM Mono',monospace;font-size:10px;color:rgba(17,16,16,.5);">Ringkasan dan peringatan melalui email belum tersedia.</div>
+                        <div style="font-size:14px;font-weight:700;color:var(--text);">Notifikasi Email</div>
+                        <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);">Ringkasan dan peringatan melalui email belum tersedia.</div>
                     </div>
                     <span class="settings-feature-status unavailable">BELUM TERSEDIA</span>
                 </div>
@@ -65,10 +65,10 @@
                 <div class="settings-section-title">TEMA TAMPILAN</div>
                 <div class="settings-section-desc">Pilih tema antarmuka Zaku sesuai kenyamanan mata.</div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
-                    <button type="button" @click="setTheme('light')" :style="theme === 'light' ? 'background:var(--ink);color:var(--white);border:2px solid var(--ink);font-weight:700;' : 'background:var(--paper);color:var(--ink);border:2px solid var(--ink);'" style="padding:10px;font-family:var(--font-mono);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+                    <button type="button" @click="setTheme('light')" :style="theme === 'light' ? 'background:var(--ink);color:var(--on-dark);border:2px solid var(--line);font-weight:700;' : 'background:var(--paper);color:var(--text);border:2px solid var(--line);'" style="padding:10px;font-family:var(--font-mono);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
                         ☀️ LIGHT
                     </button>
-                    <button type="button" @click="setTheme('dark')" :style="theme === 'dark' ? 'background:var(--punch);color:var(--white);border:2px solid var(--ink);font-weight:700;' : 'background:var(--paper);color:var(--ink);border:2px solid var(--ink);'" style="padding:10px;font-family:var(--font-mono);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+                    <button type="button" @click="setTheme('dark')" :style="theme === 'dark' ? 'background:var(--punch);color:var(--on-dark);border:2px solid var(--line);font-weight:700;' : 'background:var(--paper);color:var(--text);border:2px solid var(--line);'" style="padding:10px;font-family:var(--font-mono);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
                         🌙 CYBER DARK
                     </button>
                 </div>

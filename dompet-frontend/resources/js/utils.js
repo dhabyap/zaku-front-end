@@ -15,6 +15,14 @@ export function formatDate(dateString) {
     });
 }
 
+// YYYY-MM-DD in the user's own timezone. toISOString() is UTC, which is still
+// yesterday in Indonesia until 07:00.
+export function localDate(value = new Date()) {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function parseApiError(error, fallback = 'Terjadi kesalahan. Silakan coba lagi.') {
     if (error?.response?.status === 429) {
         const data = error.response.data || {};
@@ -27,8 +35,8 @@ export function parseApiError(error, fallback = 'Terjadi kesalahan. Silakan coba
     }
     if (error?.response?.data?.message) {
         let msg = error.response.data.message;
-        if (error.response.data.errors) {
-            const errs = error.response.data.errors;
+        const errs = error.response.data.errors || error.response.data.data?.errors;
+        if (errs) {
             const details = Object.values(errs).flat().join('\n');
             if (details) msg += '\n' + details;
         }
@@ -49,14 +57,34 @@ export function showToast(type, message, persistent = false) {
 
     el.textContent = message;
     el.classList.add('show');
+    el.onclick = () => el.classList.remove('show');
 
     if (el._toastTimeout) clearTimeout(el._toastTimeout);
 
-    if (!persistent) {
-        el._toastTimeout = setTimeout(() => {
-            el.classList.remove('show');
-        }, 3000);
-    }
+    // Long messages stay longer; a tap closes the toast early.
+    el._toastTimeout = setTimeout(() => {
+        el.classList.remove('show');
+    }, persistent ? 8000 : 3500);
+}
+
+async function downloadFile(path, params, type, filename) {
+    const res = await window.apiClient.get(path, { params, responseType: 'blob', timeout: 60000 });
+    const url = URL.createObjectURL(new Blob([res.data], { type }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadCsv(params = {}) {
+    return downloadFile('/v1/export/transactions-csv', params, 'text/csv;charset=utf-8;', `zaku-transaksi-${localDate()}.csv`);
+}
+
+export function downloadRecapPdf(month, year) {
+    return downloadFile('/v1/export/monthly-pdf', { month, year }, 'application/pdf', `zaku-rekap-${year}-${String(month).padStart(2, '0')}.pdf`);
 }
 
 export function greeting() {
@@ -91,3 +119,16 @@ export function confirmDialog({ title = 'Yakin?', message = '', okLabel = 'YA, L
         window.__confirmResolve = resolve;
     });
 }
+
+export const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+
+export function setTheme(theme) {
+    const dark = theme === 'dark';
+    try { localStorage.setItem('zaku_theme', dark ? 'dark' : 'light'); } catch { /* ignore */ }
+    if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+    showToast('success', 'Tema diubah ke ' + (dark ? 'Cyber Dark 🌙' : 'Light ☀️'));
+    return dark;
+}
+
+export const toggleTheme = () => setTheme(isDark() ? 'light' : 'dark');

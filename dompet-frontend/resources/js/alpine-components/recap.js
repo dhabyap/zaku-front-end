@@ -26,6 +26,17 @@ export function registerRecap(Alpine) {
         currentMonth: new Date().getMonth() + 1,
         currentYear: new Date().getFullYear(),
         loading: true,
+        downloadingPdf: false,
+        async downloadPdf() {
+            this.downloadingPdf = true;
+            try {
+                await window.utils.downloadRecapPdf(this.currentMonth, this.currentYear);
+            } catch {
+                window.utils.showToast('error', 'PDF belum bisa dibuat. Coba lagi.');
+            } finally {
+                this.downloadingPdf = false;
+            }
+        },
         monthNames: {
             1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April',
             5: 'Mei', 6: 'Juni', 7: 'Juli', 8: 'Agustus',
@@ -73,6 +84,7 @@ export function registerRecap(Alpine) {
                 this.currentYear = yearParam;
             } else {
                 const prevMonth = new Date();
+                prevMonth.setDate(1); // on the 31st, setMonth() would skip a short month
                 prevMonth.setMonth(prevMonth.getMonth() - 1);
                 this.currentMonth = prevMonth.getMonth() + 1;
                 this.currentYear = prevMonth.getFullYear();

@@ -12,16 +12,16 @@ export const setToken = (access, refresh = null, remember = false) => {
     storage.setItem('access_token', access);
 };
 
-export const clearToken = () => {
+export const clearToken = (loginUrl = '/login?session=expired') => {
     localStorage.removeItem('user');
     sessionStorage.removeItem('user');
     localStorage.removeItem('access_token');
     sessionStorage.removeItem('access_token');
+    localStorage.removeItem('zaku_chat_history'); // the next user of this device must not see it
     // httpOnly cookie cleared by backend on logout call
 
     if (window.location.pathname !== '/login') {
-        const separator = window.location.search ? '&' : '?';
-        window.location.href = `/login${separator}session=expired`;
+        window.location.href = loginUrl;
     }
 };
 
@@ -31,7 +31,8 @@ export const isLoggedIn = () => {
     return !!getUser();
 };
 
-export const setUser = (user, remember = false) => {
+// Without an explicit choice, keep using the storage the user is already in.
+export const setUser = (user, remember = localStorage.getItem('user') !== null) => {
     localStorage.removeItem('user');
     sessionStorage.removeItem('user');
     if (!user) return;

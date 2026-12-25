@@ -12,7 +12,7 @@ const apiClient = axios.create({
 });
 
 // Auth endpoints that should NOT redirect on 401 (invalid credentials is expected)
-const AUTH_ENDPOINTS = ['/v1/auth/login', '/v1/auth/register', '/v1/auth/forgot-password', '/v1/auth/verify-email', '/v1/auth/resend-verification', '/v1/auth/change-password'];
+const AUTH_ENDPOINTS = ['/v1/auth/login', '/v1/auth/register', '/v1/auth/forgot-password', '/v1/auth/reset-password', '/v1/auth/verify-email', '/v1/auth/resend-verification', '/v1/auth/change-password'];
 
 // Fallback for browsers that omit cross-subdomain cookies. The backend also
 // accepts the HttpOnly `token` cookie, so this does not replace cookie auth.
@@ -53,9 +53,6 @@ apiClient.interceptors.response.use(
             }
         }
 
-        if (status === 401) {
-            return Promise.reject(error);
-        }
         return Promise.reject(error);
     },
 );

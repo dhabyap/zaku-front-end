@@ -1,4 +1,5 @@
 import './bootstrap';
+import './confirm-modal';
 import apiClient from './api-client';
 import * as auth from './auth';
 import * as utils from './utils';
@@ -13,3 +14,9 @@ window.Alpine = Alpine;
 registerComponents(Alpine);
 
 Alpine.start();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
