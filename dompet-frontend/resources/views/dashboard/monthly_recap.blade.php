@@ -14,14 +14,14 @@
             </div>
             <!-- Month Picker -->
             <div class="month-picker">
-                <button class="mp-arrow" @click="changeMonth(-1)">‹</button>
+                <button type="button" class="mp-arrow" aria-label="Bulan sebelumnya" @click="changeMonth(-1)">‹</button>
                 <div class="mp-label" x-text="monthLabel"></div>
-                <button class="mp-arrow" @click="changeMonth(1)">›</button>
+                <button type="button" class="mp-arrow" aria-label="Bulan berikutnya" @click="changeMonth(1)">›</button>
             </div>
         </div>
 
         <!-- ===== SCROLLABLE BODY ===== -->
-        <div class="screen-body" style="padding-top:0;padding-bottom:20px">
+        <div class="screen-body" style="padding-top:0">
 
             {{-- Loading State --}}
             <template x-if="loading">
@@ -258,6 +258,7 @@
                     </div>
 
                     <div style="height:20px"></div>
+                    <button type="button" class="recap-pdf" @click="downloadPdf()" :disabled="downloadingPdf" x-text="downloadingPdf ? 'MENYIAPKAN PDF...' : '↓ UNDUH PDF BULAN INI'"></button>
                 </div>
             </template>
         </div>

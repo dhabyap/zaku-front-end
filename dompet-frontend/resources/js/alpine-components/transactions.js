@@ -39,6 +39,7 @@ export function registerTransactions(Alpine) {
             this.extractCategories();
         },
         formatNumber(n) { if (n === undefined || n === null) return '0'; return Number(n).toLocaleString('id-ID'); },
+        get isFiltered() { return this.filter !== 'all' || !!(this.searchQuery || this.dateFrom || this.dateTo); },
         rp(n) { return 'Rp ' + this.formatNumber(n); },
         formatTransactionDate(trx) {
             const value = this.getTransactionDate(trx);
@@ -376,12 +377,11 @@ export function registerTransactions(Alpine) {
     // ── Transactions List ──
 
     Alpine.data('manualInputPage', () => ({
-        txType: 'income',
+        txType: new URLSearchParams(window.location.search).get('type') === 'income' ? 'income' : 'expense',
         selectedCat: '',
         amount: 0,
         description: '',
         dateRaw: '',
-        dateDisplay: '',
         notes: '',
         loading: false,
         saved: false,
@@ -393,9 +393,7 @@ export function registerTransactions(Alpine) {
         quickAddForm: { name: '', icon: '📌', type: 'expense' },
         quickAddIcons: ['☕', '🚗', '🛒', '🧾', '🎮', '💰', '📌', '🏠', '💊', '🎓', '✈️', '🐱', '👶', '💼', '🎁', '🔧', '📱', '🎬', '🏋️', '🎵', '📚', '🍕', '🛍️'],
         async init() {
-            const today = new Date();
-            this.dateRaw = window.utils.localDate(today);
-            this.dateDisplay = this.formatDateID(this.dateRaw);
+            this.dateRaw = this.dayOffset(0);
             await this.fetchCategories();
         },
         async fetchCategories() {
@@ -405,7 +403,7 @@ export function registerTransactions(Alpine) {
             } catch {
                 this.allCategories = [
                     { name: 'MAKANAN', icon: '☕', type: 'expense' },
-                    { name: 'TRANSPORT', icon: '🚗', type: 'expense' },
+                    { name: 'TRANSPORTASI', icon: '🚗', type: 'expense' },
                     { name: 'BELANJA', icon: '🛒', type: 'expense' },
                     { name: 'TAGIHAN', icon: '🧾', type: 'expense' },
                     { name: 'HIBURAN', icon: '🎮', type: 'expense' },
@@ -415,12 +413,37 @@ export function registerTransactions(Alpine) {
             }
         },
         get categories() {
-            return this.allCategories.filter(c =>
-                c.type === this.txType || c.type === 'both'
-            );
+            // Everyday categories first, the rest keep the API order.
+            const common = ['MAKANAN', 'TRANSPORTASI', 'BELANJA', 'TAGIHAN', 'GAJI', 'BONUS', 'FREELANCE'];
+            const rank = (c) => (common.indexOf(c.name) + 1) || common.length + 1;
+            return this.allCategories
+                .filter(c => c.type === this.txType || c.type === 'both')
+                .sort((a, b) => rank(a) - rank(b));
         },
         formatNumber(n) { return Number(n || 0).toLocaleString('id-ID'); },
         setType(t) { this.txType = t; this.selectedCat = ''; },
+        setAmount(el) {
+            this.amount = Number(el.value.replace(/\D/g, '').slice(0, 12)) || 0;
+            el.value = this.amount ? this.formatNumber(this.amount) : '';
+        },
+        dayOffset(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            return window.utils.localDate(d);
+        },
+        // What still has to be filled in, shown above the disabled save button.
+        get missing() {
+            const todo = [];
+            if (!(this.amount > 0)) todo.push('isi nominal');
+            if (!this.selectedCat) todo.push('pilih kategori');
+            if (!todo.length) return '';
+            const text = todo.join(' dan ') + ' dulu';
+            return text.charAt(0).toUpperCase() + text.slice(1);
+        },
+        get finalDescription() {
+            const cat = this.selectedCat;
+            return this.description.trim() || cat.charAt(0) + cat.slice(1).toLowerCase();
+        },
         addAmount(n) { this.amount = (Number(this.amount) || 0) + n; },
         getCatLabel() {
             const cat = this.allCategories.find(c => c.name === this.selectedCat);
@@ -433,29 +456,6 @@ export function registerTransactions(Alpine) {
                 if (isNaN(dt.getTime())) return d;
                 return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
             } catch { return d; }
-        },
-        parseDateInput(val) {
-            const cleaned = val.replace(/[/]/g, '-');
-            const parts = cleaned.split('-');
-            if (parts.length === 3) {
-                let [d, m, y] = parts;
-                if (y.length === 2) y = '20' + y;
-                if (m.length === 1) m = '0' + m;
-                if (d.length === 1) d = '0' + d;
-                const iso = y + '-' + m + '-' + d;
-                if (!isNaN(new Date(iso + 'T00:00:00').getTime())) {
-                    this.dateRaw = iso;
-                    this.dateDisplay = this.formatDateID(iso);
-                    return;
-                }
-            }
-            this.dateRaw = '';
-            this.dateDisplay = val;
-        },
-        setToday() {
-            const today = new Date();
-            this.dateRaw = window.utils.localDate(today);
-            this.dateDisplay = this.formatDateID(this.dateRaw);
         },
         openQuickAdd() {
             this.quickAddForm = { name: '', icon: '📌', type: this.txType };
@@ -483,14 +483,10 @@ export function registerTransactions(Alpine) {
             this.description = '';
             this.notes = '';
             this.selectedCat = '';
-            this.txType = 'income';
-            const today = new Date();
-            this.dateRaw = window.utils.localDate(today);
-            this.dateDisplay = this.formatDateID(this.dateRaw);
+            this.dateRaw = this.dayOffset(0);
         },
         async submitForm() {
             if (this.amount <= 0) { window.utils.showToast('error', 'Masukkan nominal terlebih dahulu!'); return; }
-            if (!this.description) { window.utils.showToast('error', 'Isi deskripsi transaksi!'); return; }
             if (!this.selectedCat) { window.utils.showToast('error', 'Pilih kategori transaksi!'); return; }
             this.loading = true;
             try {
@@ -498,14 +494,14 @@ export function registerTransactions(Alpine) {
                 await window.apiClient.post('/v1/transactions', {
                     type: this.txType,
                     amount: this.amount,
-                    description: this.description,
+                    description: this.finalDescription,
                     category: this.selectedCat,
                     transaction_date: txDate,
                 });
                 const cat = this.allCategories.find(c => c.name === this.selectedCat);
                 this.savedData = {
                     icon: cat ? cat.icon : '💰',
-                    description: this.description,
+                    description: this.finalDescription,
                     amount: this.amount,
                     type: this.txType,
                 };

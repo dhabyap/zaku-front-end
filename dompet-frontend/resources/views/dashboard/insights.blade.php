@@ -40,7 +40,7 @@
                 <div style="font-size:48px;margin-bottom:16px;">💡</div>
                 <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;">Belum ada insight</div>
                 <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:20px;">Catat transaksi dan atur budget agar Zaku bisa memberi analisis.</div>
-                <button class="btn-budget-add" type="button" @click="refresh()" :disabled="loading">↻ MUAT ULANG</button>
+                <a class="btn-budget-add" href="/manual-input" style="display:block;text-align:center;text-decoration:none;">+ CATAT TRANSAKSI</a>
             </div>
         </template>
 

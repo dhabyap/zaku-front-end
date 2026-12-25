@@ -31,6 +31,9 @@ export function registerDashboard(Alpine) {
         budgetHealthLoaded: false,
         budgetHealthError: '',
         budgetHealthInFlight: false,
+        loaded: false,
+        // Only after a successful load: a failed request must not look like an empty account.
+        get isNew() { return this.loaded && this.transactions.length === 0 && !this.income && !this.expense && this.catBudgets.length === 0; },
         loading: { balance: true, transactions: true, categories: true, budget: true },
         async init() {
             this.fetchDashboard();
@@ -72,9 +75,9 @@ export function registerDashboard(Alpine) {
             return 'safe';
         },
         categoryBudgetStatusLabel(pct) {
-            if (pct >= 100) return 'MELEBIHI';
-            if (pct >= 80) return 'BOROS';
-            if (pct >= 60) return 'WASPADA';
+            if (pct >= 100) return 'LEWAT BATAS';
+            if (pct >= 80) return 'HAMPIR HABIS';
+            if (pct >= 60) return 'HATI-HATI';
             return 'AMAN';
         },
         updateInsight() {
@@ -82,21 +85,9 @@ export function registerDashboard(Alpine) {
             this.insightText = 'Belum ada insight. Mulai catat transaksimu agar Zaku bisa memberikan insight.';
             this.insightDetail = '';
 
-            if (this.catBudgets.length > 0) {
-                const pct = this.catBudgetPct;
-                if (pct >= 80) {
-                    this.insightType = 'warning';
-                    this.insightText = 'Total pengeluaran budget kategori ';
-                    this.insightText += pct >= 100 ? 'sudah melebihi batas.' : 'hampir habis.';
-                    this.insightDetail = 'Terpakai Rp ' + this.formatNumber(this.catTotalSpent)
-                        + ' · Sisa Rp ' + this.formatNumber(this.catTotalRemaining);
-                    return;
-                }
-            }
-
             if (this.budget?.limit > 0 && this.budget?.usedPct >= 70) {
                 this.insightType = 'warning';
-                this.insightText = 'Budget bulanan umum mulai menipis.';
+                this.insightText = 'Batas total bulan ini mulai menipis.';
                 this.insightDetail = 'Terpakai Rp ' + this.formatNumber(this.budget.used) + ' · Sisa Rp ' + this.formatNumber(this.budget.left);
                 return;
             }
@@ -167,7 +158,7 @@ export function registerDashboard(Alpine) {
             return this.catBudgets.reduce((total, budget) => total + budget.spent, 0);
         },
         get catTotalRemaining() {
-            return this.catBudgets.reduce((total, budget) => total + budget.remaining, 0);
+            return this.catTotalBudget - this.catTotalSpent;
         },
         get catBudgetPct() {
             if (this.catTotalBudget <= 0) return 0;
@@ -176,7 +167,12 @@ export function registerDashboard(Alpine) {
         get catBudgetClass() {
             return this.categoryBudgetStatusClass(this.catBudgetPct);
         },
+        get overBudgets() { return this.catBudgets.filter(b => b.spent > b.amount); },
         get catBudgetStatus() {
+            // One overspent category matters even when the total still looks fine.
+            if (this.overBudgets.length) {
+                return { text: this.overBudgets.length + ' LEWAT BATAS', cls: 'risk', score: 0 };
+            }
             return {
                 text: this.categoryBudgetStatusLabel(this.catBudgetPct),
                 cls: this.categoryBudgetStatusClass(this.catBudgetPct),
@@ -186,10 +182,13 @@ export function registerDashboard(Alpine) {
         get catBudgetInsight() {
             const pct = this.catBudgetPct;
             if (this.catBudgets.length === 0) return '';
-            if (pct >= 100) return 'Total pengeluaran budget kategori sudah melebihi batas.';
-            if (pct >= 80) return 'Total pengeluaran budget kategori hampir habis.';
-            if (pct >= 60) return 'Pengeluaran budget kategori mulai perlu dijaga.';
-            return 'Total pengeluaran budget kategori masih aman bulan ini.';
+            if (this.overBudgets.length) {
+                return this.overBudgets.slice(0, 2).map(b => b.name + ' lewat Rp ' + this.formatNumber(b.spent - b.amount)).join(', ') + '.';
+            }
+            if (pct >= 100) return 'Belanja kamu sudah lewat dari batas yang dipasang.';
+            if (pct >= 80) return 'Batas belanja kamu hampir habis.';
+            if (pct >= 60) return 'Sudah lebih dari separuh. Mulai dijaga, ya.';
+            return 'Masih aman. Belanja kamu di bawah batas.';
         },
         get catTopBudgets() {
             return this.catBudgets.slice(0, 3);
@@ -218,6 +217,7 @@ export function registerDashboard(Alpine) {
                     this.updateInsight();
                 }
                 if (!data.expense_by_category) this.updateInsight();
+                this.loaded = true;
             } catch (e) {
                 window.utils.handleApiError(e, 'Gagal memuat data dashboard');
             } finally {

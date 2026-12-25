@@ -10,17 +10,17 @@
         <div class="mi-header-row">
             <button class="mi-back-btn" @click="window.history.back()" aria-label="Kembali">←</button>
             <div>
-                <div class="mi-title"><strong>Input</strong> Manual<span style="color:var(--expense);font-style:normal">.</span></div>
-                <div class="mi-sub">ISI TRANSAKSI SECARA MANUAL</div>
+                <div class="mi-title"><strong>Catat</strong> Transaksi<span style="color:var(--expense);font-style:normal">.</span></div>
+                <div class="mi-sub">NOMINAL, KATEGORI, SELESAI</div>
             </div>
         </div>
 
         <div class="mi-type-toggle">
-            <button class="mi-type-btn" :class="txType === 'income' ? 'active-inc' : ''" @click="setType('income')">
-                <div class="mi-tb-dot"></div>↑ PEMASUKAN
+            <button type="button" class="mi-type-btn" :class="txType === 'expense' ? 'active-exp' : ''" :aria-pressed="(txType === 'expense').toString()" @click="setType('expense')">
+                <div class="mi-tb-dot"></div><span>↓ PENGELUARAN</span>
             </button>
-            <button class="mi-type-btn" :class="txType === 'expense' ? 'active-exp' : ''" @click="setType('expense')">
-                <div class="mi-tb-dot"></div>↓ PENGELUARAN
+            <button type="button" class="mi-type-btn" :class="txType === 'income' ? 'active-inc' : ''" :aria-pressed="(txType === 'income').toString()" @click="setType('income')">
+                <div class="mi-tb-dot"></div><span>↑ PEMASUKAN</span>
             </button>
         </div>
     </div>
@@ -33,13 +33,13 @@
         {{-- Amount Block --}}
         <div class="mi-amount-block">
             <div class="mi-amount-label">
-                NOMINAL TRANSAKSI
-                <span x-text="'Rp ' + formatNumber(amount)">Rp 0</span>
+                NOMINAL
+                <button type="button" class="mi-amount-clear" x-show="amount > 0" x-cloak @click="amount = 0; $refs.amount.focus()">HAPUS</button>
             </div>
             <div class="mi-amount-input-row">
                 <div class="mi-rp-prefix">Rp</div>
-                <input class="mi-amount-input" type="number" inputmode="numeric" placeholder="0"
-                    x-model.number="amount">
+                <input class="mi-amount-input" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Nominal dalam rupiah"
+                    x-ref="amount" :value="amount ? formatNumber(amount) : ''" @input="setAmount($event.target)">
             </div>
             <div class="mi-quick-amounts">
                 <button class="mi-qa-chip" @click="addAmount(5000)">+5rb</button>
@@ -50,29 +50,6 @@
                 <button class="mi-qa-chip" @click="addAmount(500000)">+500rb</button>
                 <button class="mi-qa-chip" @click="addAmount(1000000)">+1jt</button>
             </div>
-        </div>
-
-        {{-- Description & Date --}}
-        <div class="mi-field-group">
-            <div class="mi-field-row">
-                <div class="mi-field-label">DESKRIPSI</div>
-                <input class="mi-field-input" type="text" placeholder="Nama transaksi..." x-model="description">
-            </div>
-        </div>
-
-        {{-- Date (text input with helper) --}}
-        <div class="mi-date-block">
-            <div class="mi-date-header">
-                <div class="mi-date-label">TANGGAL</div>
-                <button class="mi-date-today-btn" @click="setToday()">HARI INI</button>
-            </div>
-            <input class="mi-date-text-input" type="text"
-                placeholder="DD/MM/YYYY"
-                :value="dateDisplay"
-                @change="parseDateInput($event.target.value)"
-                @blur="parseDateInput($event.target.value)"
-                inputmode="numeric">
-            <div class="mi-date-hint">Format: DD/MM/YYYY — contoh: 21/08/2026</div>
         </div>
 
         {{-- Category Grid --}}
@@ -97,27 +74,30 @@
             </div>
         </div>
 
-        {{-- Preview Card --}}
-        <div class="mi-preview-card" :class="amount > 0 || description ? 'show' : ''">
-            <div class="mi-preview-card-head">
-                // PREVIEW TRANSAKSI
-                <span>SEBELUM DISIMPAN</span>
+        {{-- Note: optional, falls back to the category name --}}
+        <div class="mi-field-group">
+            <div class="mi-field-row">
+                <label class="mi-field-label" for="mi-description">CATATAN</label>
+                <input class="mi-field-input" id="mi-description" type="text" maxlength="255" placeholder="Opsional, mis. kopi susu" x-model="description">
             </div>
-            <div class="mi-preview-body">
-                <div class="mi-prev-row"><span class="mi-prev-k">DESKRIPSI</span><span class="mi-prev-v" x-text="description || '—'">—</span></div>
-                <div class="mi-prev-row"><span class="mi-prev-k">KATEGORI</span><span class="mi-prev-v" x-text="getCatLabel()">—</span></div>
-                <div class="mi-prev-row"><span class="mi-prev-k">TANGGAL</span><span class="mi-prev-v" x-text="formatDateID(dateRaw)">—</span></div>
-                <div class="mi-prev-row"><span class="mi-prev-k">TIPE</span><span class="mi-prev-v" :class="txType === 'income' ? 'inc' : 'exp'" x-text="txType === 'income' ? '↑ PEMASUKAN' : '↓ PENGELUARAN'"></span></div>
-                <div class="mi-prev-amt" :class="txType === 'income' ? 'inc' : 'exp'"
-                     x-text="(txType === 'income' ? '+' : '−') + 'Rp ' + formatNumber(amount)"></div>
+        </div>
+
+        {{-- Date --}}
+        <div class="mi-date-block">
+            <div class="mi-date-header"><label class="mi-date-label" for="mi-date">TANGGAL</label></div>
+            <div class="mi-date-row">
+                <button type="button" class="mi-qa-chip" :class="{ on: dateRaw === dayOffset(0) }" @click="dateRaw = dayOffset(0)">HARI INI</button>
+                <button type="button" class="mi-qa-chip" :class="{ on: dateRaw === dayOffset(-1) }" @click="dateRaw = dayOffset(-1)">KEMARIN</button>
+                <input class="mi-date-native" id="mi-date" type="date" x-model="dateRaw">
             </div>
         </div>
 
         {{-- Submit --}}
         <div class="mi-submit-area">
-            <button class="mi-btn-submit" :class="txType === 'income' ? 'inc' : 'exp'" @click="submitForm()" :disabled="loading || amount <= 0 || !description || !selectedCat">
+            <p class="mi-missing" x-show="missing" x-text="missing" aria-live="polite"></p>
+            <button class="mi-btn-submit" :class="txType === 'income' ? 'inc' : 'exp'" @click="submitForm()" :disabled="loading || !!missing">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                <span x-text="'SIMPAN ' + (txType === 'income' ? 'PEMASUKAN' : 'PENGELUARAN')">SIMPAN</span>
+                <span x-text="loading ? 'MENYIMPAN...' : 'SIMPAN'">SIMPAN</span>
             </button>
             <button class="mi-btn-cancel" @click="window.history.back()">BATAL, KEMBALI</button>
         </div>
@@ -152,8 +132,8 @@
             </div>
 
             <div class="mi-success-actions">
-                <button class="mi-btn-success-primary" @click="saved = false; resetForm();">← KEMBALI KE CHAT</button>
-                <button class="mi-btn-success-sec" @click="saved = false; resetForm();">+ TAMBAH TRANSAKSI LAGI</button>
+                <button type="button" class="mi-btn-success-primary" @click="saved = false; resetForm();">+ CATAT LAGI</button>
+                <a class="mi-btn-success-sec" href="/dashboard">KE BERANDA</a>
             </div>
         </div>
     </template>

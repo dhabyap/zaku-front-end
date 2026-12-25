@@ -67,16 +67,24 @@ export function showToast(type, message, persistent = false) {
     }, persistent ? 8000 : 3500);
 }
 
-export async function downloadCsv(params = {}) {
-    const res = await window.apiClient.get('/v1/export/transactions-csv', { params, responseType: 'blob', timeout: 60000 });
-    const url = URL.createObjectURL(new Blob([res.data], { type: 'text/csv;charset=utf-8;' }));
+async function downloadFile(path, params, type, filename) {
+    const res = await window.apiClient.get(path, { params, responseType: 'blob', timeout: 60000 });
+    const url = URL.createObjectURL(new Blob([res.data], { type }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = `zaku-transaksi-${localDate()}.csv`;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function downloadCsv(params = {}) {
+    return downloadFile('/v1/export/transactions-csv', params, 'text/csv;charset=utf-8;', `zaku-transaksi-${localDate()}.csv`);
+}
+
+export function downloadRecapPdf(month, year) {
+    return downloadFile('/v1/export/monthly-pdf', { month, year }, 'application/pdf', `zaku-rekap-${year}-${String(month).padStart(2, '0')}.pdf`);
 }
 
 export function greeting() {

@@ -78,20 +78,33 @@
                     </div>
                     <div class="bc-stat">
                         <div class="bc-stat-label">
-                            <div class="dot" style="background:var(--punch);border-color:var(--punch)"></div>PENGELUARAN
+                            <div class="dot" style="background:var(--ink);border-color:var(--ink)"></div>PENGELUARAN
                         </div>
                         <div class="bc-stat-val" x-text="showAmount ? 'Rp ' + formatNumber(expense) : 'Rp ••••••'">Rp 4.250.000</div>
                     </div>
                 </div>
             </div>
 
-            <div class="budget-box budget-health-box">
+            {{-- First visit: one clear next step instead of several empty boxes --}}
+            <template x-if="isNew">
+                <div class="start-card">
+                    <h2>Mulai dari satu transaksi</h2>
+                    <p>Catat apa saja yang kamu beli hari ini. Ringkasan, insight, dan grafik kategori muncul setelah itu.</p>
+                    <a class="start-main" href="/manual-input">CATAT PENGELUARAN</a>
+                    <div class="start-alt">
+                        <a href="/manual-input?type=income">CATAT PEMASUKAN</a>
+                        <a href="/chat">LEWAT AI CHAT</a>
+                    </div>
+                </div>
+            </template>
+
+            <div class="budget-box budget-health-box" x-show="!isNew">
                 {{-- Loading skeleton --}}
                 <template x-if="budgetHealthLoading">
                     <div>
                         <div class="budget-top">
                             <div>
-                                <div class="budget-label">BUDGET HEALTH</div>
+                                <div class="budget-label">BATAS BELANJA</div>
                                 <div class="budget-amount" style="background:var(--fill);height:24px;width:150px;margin-top:6px;"></div>
                             </div>
                             <div class="budget-pct" style="background:var(--fill);width:64px;height:44px;"></div>
@@ -106,7 +119,7 @@
                 <template x-if="!budgetHealthLoading && budgetHealthError">
                     <div class="budget-empty">
                         <div>
-                            <div class="budget-label">BUDGET HEALTH</div>
+                            <div class="budget-label">BATAS BELANJA</div>
                             <div class="budget-health-note" x-text="budgetHealthError"></div>
                         </div>
                         <button type="button" class="btn-tiny" @click="retryBudgetHealth()">COBA LAGI</button>
@@ -118,17 +131,17 @@
                     <div>
                         <div class="budget-top">
                             <div>
-                                <div class="budget-label">BUDGET HEALTH</div>
+                                <div class="budget-label">BATAS BELANJA</div>
                                 <div class="budget-amount" x-text="catBudgetStatus.text">AMAN</div>
                             </div>
-                            <div class="budget-pct" x-text="catBudgetStatus.score">80</div>
+                            <div class="budget-pct" x-text="catBudgetPct + '%'">80%</div>
                         </div>
                         <div class="budget-track">
                             <div class="budget-fill" :class="catBudgetStatus.cls" :style="'width:' + catBudgetPct + '%'"></div>
                         </div>
                         <div class="budget-foot">
                             <span x-text="'TERPAKAI Rp ' + formatNumber(catTotalSpent)">TERPAKAI Rp 0</span>
-                            <span x-text="'SISA Rp ' + formatNumber(catTotalRemaining)">SISA Rp 0</span>
+                            <span x-text="(catTotalRemaining < 0 ? 'LEWAT Rp ' : 'SISA Rp ') + formatNumber(Math.abs(catTotalRemaining))">SISA Rp 0</span>
                         </div>
                         <div class="budget-health-note" x-text="catBudgetInsight"></div>
 
@@ -150,7 +163,7 @@
                             </template>
                         </div>
 
-                        <a href="/budgets" class="btn-tiny budget-manage-btn">KELOLA BUDGET →</a>
+                        <a href="/budgets" class="btn-tiny budget-manage-btn">LIHAT SEMUA BATAS</a>
                     </div>
                 </template>
 
@@ -158,16 +171,16 @@
                 <template x-if="!budgetHealthLoading && !budgetHealthError && budgetHealthLoaded && catBudgets.length === 0">
                     <div class="budget-empty">
                         <div>
-                            <div class="budget-label">BUDGET HEALTH</div>
-                            <div class="budget-amount">Belum ada budget kategori</div>
-                            <div class="budget-health-note">Atur budget per kategori agar Zaku bisa melacak pengeluaran kamu.</div>
+                            <div class="budget-label">BATAS BELANJA</div>
+                            <div class="budget-amount" x-text="maxCategory ? maxCategory.name + ' mau dibatasi?' : 'Mau belanja dibatasi?'"></div>
+                            <div class="budget-health-note" x-text="(maxCategory ? 'Bulan ini sudah Rp ' + formatNumber(maxCategoryAmount) + '. ' : '') + 'Tentukan maksimalnya, Zaku memberi tahu saat hampir habis.'"></div>
                         </div>
-                        <a href="/budgets" class="btn-tiny budget-setup-btn">ATUR</a>
+                        <a :href="'/budgets' + (maxCategory ? '?category=' + encodeURIComponent(maxCategory.name) : '')" class="btn-tiny budget-setup-btn">PASANG</a>
                     </div>
                 </template>
             </div>
 
-            <div class="insight-strip" style="cursor:pointer;">
+            <div class="insight-strip" x-show="!isNew">
                 <div class="insight-icon" x-text="insightType === 'warning' ? '⚠️' : '💡'">💡</div>
                 <div class="insight-text">
                     <template x-if="loading.categories || budgetHealthLoading">
@@ -184,14 +197,14 @@
                 </div>
             </div>
 
-            <div class="section mt16">
-                <div class="section-row">
-                    <div class="section-title">REKAPAN</div>
-                    <a class="btn-tiny" href="/monthly-recap">LIHAT REKAPAN BULANAN</a>
-                </div>
-            </div>
+            <nav class="quick-links" aria-label="Menu keuangan">
+                <a href="/budgets"><span aria-hidden="true">🎯</span>Budget</a>
+                <a href="/monthly-recap"><span aria-hidden="true">📊</span>Rekap</a>
+                <a href="/recurring"><span aria-hidden="true">🔁</span>Berulang</a>
+                <a href="/insights"><span aria-hidden="true">💡</span>Insight</a>
+            </nav>
 
-            <div class="section">
+            <div class="section" x-show="!isNew">
                 <div class="section-row">
                     <div class="section-title">TRANSAKSI TERAKHIR</div>
                     <a class="btn-tiny" href="/transactions">LIHAT SEMUA</a>
@@ -218,7 +231,7 @@
                                 <div class="tx-meta">
                                     <span x-text="trx.category_name || 'UMUM'"></span>
                                     <span class="tx-meta-sep">·</span>
-                                    <span x-text="formatDate(trx.created_at)"></span>
+                                    <span x-text="trx.date_formatted"></span>
                                 </div>
                             </div>
                             <div class="tx-amt"
@@ -228,7 +241,7 @@
                 </div>
             </div>
 
-            <div class="section mt16">
+            <div class="section mt16 dash-cats" x-show="!isNew">
                 <div class="section-row">
                     <div class="section-title">PENGELUARAN PER KATEGORI</div>
                 </div>
@@ -250,28 +263,12 @@
                             </div>
                         </template>
                     </template>
-                    <template x-if="!loading.categories && categories.length > 0 && maxCategory">
-                        <div class="cat-insight">
-                            <div class="cat-insight-icon">💡</div>
-                            <div class="cat-insight-text" x-text="maxCategory.name + ' mengambil ' + maxCategoryPct + '% dari total pengeluaran bulan ini.'">
-                                Makanan mengambil 42% dari total pengeluaran bulan ini.
-                            </div>
-                        </div>
-                    </template>
                     <template x-if="!categories || categories.length === 0">
                         <div class="cat-bar" style="justify-content:center;padding:24px;text-align:center;">
-                            <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">BELUM ADA
-                                DATA KATEGORI</span>
+                            <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">BELUM ADA PENGELUARAN BULAN INI</span>
                         </div>
                     </template>
                 </div>
             </div>
 
-            <!-- Floating Action Button (FAB) -->
-            <a href="/manual-input" class="fab-quick-add" aria-label="Catat Transaksi Cepat" title="Catat Transaksi">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                    <line x1="12" y1="5" x2="12" y2="19"></line>
-                    <line x1="5" y1="12" x2="19" y2="12"></line>
-                </svg>
-            </a>
 @endsection

@@ -17,8 +17,8 @@
 
             {{-- Monthly Budget --}}
             <div class="settings-section">
-                <div class="settings-section-title">BUDGET BULANAN</div>
-                <div class="settings-section-desc">Batas pengeluaran per bulan untuk tracking budget.</div>
+                <div class="settings-section-title">BATAS TOTAL SEBULAN</div>
+                <div class="settings-section-desc">Maksimal belanja sebulan untuk semua kategori.</div>
                 <div class="field" style="margin-top:12px;">
                     <label>NOMINAL (Rp)</label>
                     <input type="number" x-model.number="form.monthly_budget" placeholder="6000000" min="0" class="field-input">

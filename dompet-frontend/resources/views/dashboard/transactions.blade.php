@@ -60,7 +60,8 @@
         </div>
     </template>
     <div class="data-state data-state-empty" x-show="hasLoaded && transactions.length === 0 && !error" role="status" aria-live="polite">
-      <p>Belum ada transaksi untuk ditampilkan.</p>
+      <p x-text="isFiltered ? 'Tidak ada transaksi yang cocok. Coba ubah pencarian, filter, atau tanggal.' : 'Belum ada transaksi. Yang kamu catat akan muncul di sini.'"></p>
+      <a class="btn-tiny" href="/manual-input" x-show="!isFiltered">CATAT TRANSAKSI</a>
     </div>
     <template x-if="transactions.length > 0">
         <div class="tx-rows">
