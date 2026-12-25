@@ -39,7 +39,7 @@
                         <div class="rss-item">
                             <div class="rss-label">PEMASUKAN</div>
                             <div class="rss-val inc" x-text="'Rp ' + formatCompact(recap.total_income)"></div>
-                            <div class="rss-delta" :class="deltaClass(recap.summary_delta.income)">
+                            <div class="rss-delta" :class="deltaClass(-recap.summary_delta.income)">
                                 <span x-text="deltaArrow(recap.summary_delta.income)"></span>
                                 <span x-text="formatDelta(recap.summary_delta.income)"></span>
                             </div>
@@ -47,7 +47,7 @@
                         <div class="rss-item rss-hl">
                             <div class="rss-label">SELISIH</div>
                             <div class="rss-val" x-text="'Rp ' + formatCompact(recap.net_cashflow)"></div>
-                            <div class="rss-delta" :class="deltaClass(recap.summary_delta.savings)">
+                            <div class="rss-delta" :class="deltaClass(-recap.summary_delta.savings)">
                                 <span x-text="deltaArrow(recap.summary_delta.savings)"></span>
                                 <span x-text="formatDelta(recap.summary_delta.savings)"></span>
                             </div>
@@ -83,7 +83,7 @@
                                     <div class="wk-col">
                                         <div class="wk-tooltip">
                                             <div x-text="week.label + ': Rp ' + formatNumber(week.amount)"></div>
-                                            <div x-show="week.start" style="opacity:.6;font-size:8px" x-text="week.start + ' – ' + week.end"></div>
+                                            <div x-show="week.start" style="opacity:.6;font-size:11px" x-text="week.start + ' – ' + week.end"></div>
                                         </div>
                                         <div class="wk-bar-wrap">
                                             <div class="wk-bar"
@@ -95,7 +95,7 @@
                                     </div>
                                 </template>
                                 <template x-if="recap.week_expenses.length === 0">
-                                    <div style="flex:1;text-align:center;padding:20px 0;font-family:var(--font-mono);font-size:10px;color:rgba(17,16,16,.35);letter-spacing:1px;">TIDAK ADA DATA</div>
+                                    <div style="flex:1;text-align:center;padding:20px 0;font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:1px;">TIDAK ADA DATA</div>
                                 </template>
                             </div>
                             <div class="week-legend">
@@ -109,7 +109,7 @@
                     <div class="rekap-sec">
                         <div class="rekap-sec-title">
                             <span>PENGELUARAN PER KATEGORI</span>
-                            <span style="color:var(--punch)" x-text="'Rp ' + formatCompact(recap.total_expense)"></span>
+                            <span style="color:var(--expense)" x-text="'Rp ' + formatCompact(recap.total_expense)"></span>
                         </div>
                         <template x-if="recap.expense_by_category.length > 0">
                             <div class="hbar-list">
@@ -160,7 +160,7 @@
                                                     <div class="cmp-track">
                                                         <div class="cmp-fill prev" :style="'width:' + cmpPrevBarWidth(cmp.current_amount, cmp.prev_amount) + '%'"></div>
                                                     </div>
-                                                    <div class="cmp-val" style="color:rgba(17,16,16,.4)" x-text="'Rp ' + formatCompact(cmp.prev_amount)"></div>
+                                                    <div class="cmp-val" style="color:var(--muted)" x-text="'Rp ' + formatCompact(cmp.prev_amount)"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -206,7 +206,7 @@
                     <div class="rekap-sec">
                         <div class="rekap-sec-title">
                             <span>ZAKU AI · INSIGHT BULAN INI</span>
-                            <span style="color:var(--mint);font-size:8px">● LIVE</span>
+                            <span style="color:var(--income);font-size:11px">● LIVE</span>
                         </div>
                         <div class="ai-insight-card">
                             <div class="ai-ins-header">
@@ -248,7 +248,7 @@
                                 <div class="ai-ins-body">
                                     <div style="text-align:center;padding:20px 0;">
                                         <div style="font-size:24px;margin-bottom:8px;opacity:.4;">🤖</div>
-                                        <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;color:rgba(17,16,16,.35);">
+                                        <div style="font-family:var(--font-mono);font-size:11px;letter-spacing:1px;color:var(--muted);">
                                             BELUM ADA INSIGHT UNTUK BULAN INI
                                         </div>
                                     </div>

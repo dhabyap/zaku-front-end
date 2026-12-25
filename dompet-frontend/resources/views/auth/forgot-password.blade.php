@@ -9,16 +9,18 @@
                     <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/>
                 </svg>
             </div>
-            <div class="reg-title" style="font-size:24px;color:var(--ink);margin-bottom:8px;">Atur Ulang Password</div>
-            <div style="font-family:var(--font-mono);font-size:11px;color:rgba(17,16,16,.5);line-height:1.6;">
+            <div class="reg-title" style="font-size:24px;color:var(--text);margin-bottom:8px;">Atur Ulang Password</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);line-height:1.6;">
                 Masukkan alamat email Anda dan kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda.
             </div>
         </div>
 
-        <form @submit.prevent="submit">
+        <div x-show="sent" x-cloak role="status" style="border:var(--border);background:var(--cream);padding:14px;font-size:14px;line-height:1.5;">Jika email terdaftar, tautan sudah dikirim dan berlaku 60 menit. Cek juga folder spam.</div>
+
+        <form x-show="!sent" @submit.prevent="submit">
             <div class="field">
-                <label>EMAIL</label>
-                <input type="email" x-model="email" placeholder="nama@email.com">
+                <label for="fp-email">EMAIL</label>
+                <input id="fp-email" autocomplete="email" required type="email" x-model="email" placeholder="nama@email.com">
             </div>
             <button type="submit" class="btn-main" :disabled="loading">
                 <span x-show="!loading">KIRIM TAUTAN RESET →</span>

@@ -43,13 +43,13 @@ export function registerBudgets(Alpine) {
                     category: budget.category?.name || '',
                     amount: budget.amount || 0,
                     period: budget.period || 'monthly',
-                    start_date: budget.start_date || new Date().toISOString().slice(0, 10),
+                    start_date: budget.start_date || window.utils.localDate(),
                     end_date: budget.end_date || '',
                 };
             } else {
                 this.editMode = false;
                 this.editId = null;
-                this.form = { category: '', amount: 0, period: 'monthly', start_date: new Date().toISOString().slice(0, 10), end_date: '' };
+                this.form = { category: '', amount: 0, period: 'monthly', start_date: window.utils.localDate(), end_date: '' };
             }
             document.getElementById('m-budget-form')?.classList.add('open');
         },
@@ -89,16 +89,8 @@ export function registerBudgets(Alpine) {
             } catch { /* ignore */ }
         },
         async fetchProgress() {
-            let hasFailure = false;
-            for (const b of this.budgets) {
-                try {
-                    const res = await window.apiClient.get('/v1/budgets/' + b.id + '/progress');
-                    this.progressMap[b.id] = res.data.data;
-                } catch {
-                    hasFailure = true;
-                }
-            }
-            if (hasFailure) throw new Error('Unable to load budget progress');
+            const res = await window.apiClient.get('/v1/budgets/progress');
+            this.progressMap = Object.fromEntries((res.data.data || []).map(row => [row.budget.id, row]));
         },
         async saveBudget() {
             if (!this.form.category) { window.utils.showToast('error', 'Pilih kategori dulu'); return; }
@@ -120,11 +112,12 @@ export function registerBudgets(Alpine) {
             } finally { this.saving = false; }
         },
         async confirmDelete(b) {
-            const confirmed = await window.utils.showConfirm(
-                'HAPUS BUDGET',
-                'Yakin hapus budget ' + (b.category?.name || '') + '?',
-                'HAPUS'
-            );
+            const confirmed = await window.utils.confirmDialog({
+                title: 'Hapus Budget?',
+                message: 'Budget ' + (b.category?.name || '') + ' akan dihapus.',
+                okLabel: 'YA, HAPUS',
+                danger: true,
+            });
             if (!confirmed) return;
             try {
                 await window.apiClient.delete('/v1/budgets/' + b.id);
@@ -147,7 +140,7 @@ export function registerBudgets(Alpine) {
         editId: null,
         form: { type: 'expense', description: '', amount_cents: 0, category_id: '', frequency: 'monthly', interval_value: 1, start_date: '', end_date: '' },
         async init() {
-            this.form.start_date = new Date().toISOString().slice(0, 10);
+            this.form.start_date = window.utils.localDate();
             await Promise.all([this.fetchItems(), this.fetchCategories()]);
         },
         formatNumber(n) { if (n === undefined || n === null) return '0'; return Number(n).toLocaleString('id-ID'); },
@@ -190,13 +183,13 @@ export function registerBudgets(Alpine) {
                     category_id: r.category?.id || '',
                     frequency: r.frequency || 'monthly',
                     interval_value: r.interval_value || 1,
-                    start_date: r.start_date || new Date().toISOString().slice(0, 10),
+                    start_date: r.start_date || window.utils.localDate(),
                     end_date: r.end_date || '',
                 };
             } else {
                 this.editMode = false;
                 this.editId = null;
-                this.form = { type: 'expense', description: '', amount_cents: 0, category_id: '', frequency: 'monthly', interval_value: 1, start_date: new Date().toISOString().slice(0, 10), end_date: '' };
+                this.form = { type: 'expense', description: '', amount_cents: 0, category_id: '', frequency: 'monthly', interval_value: 1, start_date: window.utils.localDate(), end_date: '' };
             }
             document.getElementById('m-recurring-form')?.classList.add('open');
         },
@@ -213,8 +206,8 @@ export function registerBudgets(Alpine) {
             this.saving = true;
             try {
                 const payload = { ...this.form };
-                if (!payload.category_id) delete payload.category_id;
-                if (!payload.end_date) delete payload.end_date;
+                payload.category_id = payload.category_id || null;
+                payload.end_date = payload.end_date || null;
                 if (this.editMode) {
                     await window.apiClient.put('/v1/recurring-transactions/' + this.editId, payload);
                     window.utils.showToast('success', 'Transaksi berulang diperbarui');

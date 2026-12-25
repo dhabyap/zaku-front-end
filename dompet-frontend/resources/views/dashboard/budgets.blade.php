@@ -19,15 +19,15 @@
                 <div class="budget-card-skeleton" style="margin-bottom:12px;" x-repeat="3">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                         <div style="display:flex;align-items:center;gap:10px;">
-                            <div style="width:36px;height:36px;border-radius:10px;background:rgba(17,16,16,.08);"></div>
+                            <div style="width:36px;height:36px;border-radius:10px;background:var(--fill);"></div>
                             <div>
-                                <div style="width:80px;height:12px;background:rgba(17,16,16,.08);border-radius:4px;margin-bottom:6px;"></div>
-                                <div style="width:50px;height:10px;background:rgba(17,16,16,.06);border-radius:4px;"></div>
+                                <div style="width:80px;height:12px;background:var(--fill);border-radius:4px;margin-bottom:6px;"></div>
+                                <div style="width:50px;height:10px;background:var(--fill);border-radius:4px;"></div>
                             </div>
                         </div>
-                        <div style="width:40px;height:14px;background:rgba(17,16,16,.08);border-radius:4px;"></div>
+                        <div style="width:40px;height:14px;background:var(--fill);border-radius:4px;"></div>
                     </div>
-                    <div style="height:6px;background:rgba(17,16,16,.06);border-radius:3px;"></div>
+                    <div style="height:6px;background:var(--fill);border-radius:3px;"></div>
                 </div>
             </div>
         </template>
@@ -42,8 +42,8 @@
         <template x-if="hasLoaded && budgets.length === 0 && !error">
             <div class="budget-empty-state" role="status" aria-live="polite">
                 <div style="font-size:48px;margin-bottom:16px;">💰</div>
-                <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--ink);margin-bottom:8px;">Belum ada budget</div>
-                <div style="font-family:'DM Mono',monospace;font-size:12px;color:rgba(17,16,16,.5);margin-bottom:20px;">Atur budget per kategori agar bisa tracking pengeluaran.</div>
+                <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;">Belum ada budget</div>
+                <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:20px;">Atur budget per kategori agar bisa tracking pengeluaran.</div>
                 <button class="btn-budget-add" @click="openForm()">+ TAMBAH BUDGET</button>
             </div>
         </template>
@@ -80,7 +80,7 @@
                     <div class="budget-card">
                         <div class="budget-card-top">
                             <div class="budget-card-info">
-                                <div class="budget-card-icon" x-text="getEmoji(b.category?.name)"></div>
+                                <div class="budget-card-icon" x-text="b.category?.icon || getEmoji(b.category?.name)"></div>
                                 <div>
                                     <div class="budget-card-name" x-text="b.category?.name || 'TANPA KATEGORI'"></div>
                                     <div class="budget-card-period" x-text="periodLabel(b.period)"></div>
@@ -95,7 +95,7 @@
                         <template x-if="progressMap[b.id]">
                             <div>
                                 <div class="budget-track" style="margin-top:8px;">
-                                    <div class="budget-fill" :class="statusClass(progressMap[b.id].status)" :style="'width:' + progressMap[b.id].percentage + '%'"></div>
+                                    <div class="budget-fill" :class="statusClass(progressMap[b.id].status)" :style="'width:' + Math.min(100, progressMap[b.id].percentage) + '%'"></div>
                                 </div>
                                 <div class="budget-foot" style="margin-top:6px;">
                                     <span x-text="'Terpakai Rp ' + formatNumber(progressMap[b.id].spent)">Terpakai Rp 0</span>
@@ -152,7 +152,7 @@
             </div>
 
             <div class="field">
-                <label>TANGGAL AKHIR <span style="font-size:9px;opacity:.5;">(opsional)</span></label>
+                <label>TANGGAL AKHIR <span style="font-size:11px;opacity:.5;">(opsional)</span></label>
                 <input type="date" x-model="form.end_date" class="field-input">
             </div>
 

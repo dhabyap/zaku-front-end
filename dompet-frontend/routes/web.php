@@ -12,6 +12,8 @@ Route::get('/email/verify', [PageController::class, 'verifyEmailProcess'])->name
 Route::get('/verify-manual', [PageController::class, 'verifyManual'])->name('verify-manual');
 Route::get('/forgot-password', [PageController::class, 'forgotPassword'])->name('forgot-password');
 
+Route::get('/reset-password', [PageController::class, 'resetPassword'])->name('reset-password');
+
 Route::middleware(['jwt.session'])->group(function () {
     Route::get('/dashboard', [PageController::class, 'home'])->name('dashboard');
     Route::get('/transactions', [PageController::class, 'transactions'])->name('transactions');

@@ -23,17 +23,7 @@ export function registerDashboard(Alpine) {
             }
         })(),
         toggleTheme() {
-            this.isDark = !this.isDark;
-            const nextTheme = this.isDark ? 'dark' : 'light';
-            localStorage.setItem('zaku_theme', nextTheme);
-            if (this.isDark) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            } else {
-                document.documentElement.removeAttribute('data-theme');
-            }
-            if (window.utils && window.utils.showToast) {
-                window.utils.showToast('Tema diubah ke ' + (this.isDark ? 'Cyber Dark 🌙' : 'Light ☀️'), 'success');
-            }
+            this.isDark = window.utils.toggleTheme();
         },
         budget: { limit: 0, used: 0, left: 0, usedPct: 0, score: 0, status: 'Budget belum diatur', statusClass: 'risk', insight: '' },
         catBudgets: [],
@@ -68,12 +58,12 @@ export function registerDashboard(Alpine) {
             const usedPct = this.clamp(Math.round((used / limit) * 100), 0, 100);
             const score = this.clamp(100 - usedPct, 0, 100);
             let status = 'RISIKO BOROS', statusClass = 'risk';
-            if (score >= 80) { status = 'AMAN'; statusClass = 'safe'; }
-            else if (score >= 50) { status = 'PERLU DIJAGA', statusClass = 'watch'; }
-            const insight = score >= 80
+            if (usedPct < 70) { status = 'AMAN'; statusClass = 'safe'; }
+            else if (usedPct < 100) { status = 'PERLU DIJAGA', statusClass = 'watch'; }
+            const insight = usedPct < 70
                 ? 'Budget masih aman. Pertahankan ritme pengeluaran bulan ini.'
-                : score >= 50 ? 'Pengeluaran mulai mendekati batas. Jaga transaksi besar berikutnya.'
-                : 'Budget berisiko habis. Prioritaskan kebutuhan utama dulu.';
+                : usedPct < 100 ? 'Pengeluaran mulai mendekati batas. Jaga transaksi besar berikutnya.'
+                : 'Budget bulan ini sudah habis. Prioritaskan kebutuhan utama dulu.';
             this.budget = { limit, used, left, usedPct, score, status, statusClass, insight };
         },
         categoryBudgetStatusClass(pct) {
@@ -104,7 +94,7 @@ export function registerDashboard(Alpine) {
                 }
             }
 
-            if (this.budget?.limit > 0 && this.budget?.score <= 50) {
+            if (this.budget?.limit > 0 && this.budget?.usedPct >= 70) {
                 this.insightType = 'warning';
                 this.insightText = 'Budget bulanan umum mulai menipis.';
                 this.insightDetail = 'Terpakai Rp ' + this.formatNumber(this.budget.used) + ' · Sisa Rp ' + this.formatNumber(this.budget.left);
@@ -129,32 +119,29 @@ export function registerDashboard(Alpine) {
             this.budgetHealthLoading = true;
             this.budgetHealthError = '';
             try {
-                const res = await window.apiClient.get('/v1/budgets');
-                const budgets = res.data.data;
-                if (!Array.isArray(budgets)) {
+                const res = await window.apiClient.get('/v1/budgets/progress');
+                const rows = res.data.data;
+                if (!Array.isArray(rows)) {
                     throw new Error('Data budget tidak valid.');
                 }
 
-                const progress = await Promise.all(budgets.map(async (budget) => {
-                    const progressRes = await window.apiClient.get('/v1/budgets/' + encodeURIComponent(budget.id) + '/progress');
-                    const payload = progressRes.data.data || {};
-                    const detail = payload.budget || {};
-                    const categoryName = detail.category || budget.category?.name || budget.category_name || 'LAINNYA';
-                    const spent = Number(payload.spent || 0);
-                    const amount = Number(detail.amount || budget.amount || 0);
-                    const remaining = Number(payload.remaining || Math.max(0, amount - spent));
-                    const pct = Number(payload.percentage || (amount > 0 ? Math.round((spent / amount) * 100) : 0));
+                const progress = rows.map((row) => {
+                    const detail = row.budget || {};
+                    const spent = Number(row.spent || 0);
+                    const amount = Number(detail.amount || 0);
+                    const pct = Number(row.percentage || 0);
                     return {
-                        id: budget.id,
-                        name: categoryName,
+                        id: detail.id,
+                        name: detail.category || 'LAINNYA',
+                        icon: detail.category_icon || '',
                         amount,
                         spent,
-                        remaining,
+                        remaining: Number(row.remaining || 0),
                         pct,
-                        status: payload.status || this.categoryBudgetStatusLabel(pct),
-                        period: detail.period || budget.period || '',
+                        status: row.status || this.categoryBudgetStatusLabel(pct),
+                        period: detail.period || '',
                     };
-                }));
+                });
 
                 progress.sort((a, b) => b.pct - a.pct);
                 this.catBudgets = progress;
@@ -325,40 +312,19 @@ export function registerDashboard(Alpine) {
         },
         async exportData() {
             try {
-                const res = await window.apiClient.get('/v1/transactions', { params: { per_page: 1000 } });
-                const txs = res.data.data || [];
-                if (!txs.length) { window.utils.showToast('info', 'Belum ada data untuk di-export'); return; }
-                const header = 'Tanggal,Deskripsi,Kategori,Tipe,Jumlah\n';
-                const rows = txs.map(t => `${t.transaction_date},${(t.description||'').replace(/,/g,';')},${t.category||''},${t.type||''},${t.amount||0}`).join('\n');
-                const blob = new Blob([header + rows], { type: 'text/csv' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a'); a.href = url; a.download = 'zaku-transaksi.csv'; a.click();
-                URL.revokeObjectURL(url);
+                await window.utils.downloadCsv();
                 window.utils.showToast('success', 'Export berhasil! 📥');
             } catch (e) {
-                window.utils.showToast('error', 'Gagal export data');
+                window.utils.showToast('error', 'Gagal export data. Coba lagi.');
             }
         },
         async logout() {
             try {
                 await window.apiClient.post('/v1/auth/logout');
-            } catch { /* ignore */ } finally {
+                window.auth.clearToken('/login');
+            } catch {
+                // The cookie may still be there; this URL keeps the login form reachable.
                 window.auth.clearToken();
-            }
-        },
-        async deleteAccount() {
-            const ok = await window.utils.confirmDialog({
-                title: 'Hapus Akun?',
-                message: 'Semua data kamu (transaksi, budget, kategori) akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.',
-                okLabel: 'YA, HAPUS AKUN',
-                danger: true,
-            });
-            if (!ok) return;
-            try {
-                await window.apiClient.delete('/v1/user/account');
-                window.auth.clearToken();
-            } catch (e) {
-                window.utils.showToast('error', window.utils.parseApiError(e, 'Gagal menghapus akun'));
             }
         }
     }));
@@ -375,15 +341,7 @@ export function registerDashboard(Alpine) {
         saving: false,
         setTheme(t) {
             this.theme = t;
-            localStorage.setItem('zaku_theme', t);
-            if (t === 'dark') {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            } else {
-                document.documentElement.removeAttribute('data-theme');
-            }
-            if (window.utils && window.utils.showToast) {
-                window.utils.showToast('Tema diubah ke ' + (t === 'dark' ? 'Cyber Dark 🌙' : 'Light ☀️'), 'success');
-            }
+            window.utils.setTheme(t);
         },
         async init() { await this.fetchSettings(); },
         async fetchSettings() {
@@ -440,7 +398,7 @@ export function registerDashboard(Alpine) {
             this.loading = true;
             this.error = '';
             try {
-                const response = await window.apiClient.get('/notifications', {
+                const response = await window.apiClient.get('/v1/notifications', {
                     params: { per_page: 10 },
                 });
                 const data = response.data.data || {};
@@ -508,7 +466,7 @@ export function registerDashboard(Alpine) {
             this.markingId = item.id;
             this.error = '';
             try {
-                await window.apiClient.post('/notifications/' + encodeURIComponent(item.id) + '/read');
+                await window.apiClient.post('/v1/notifications/' + encodeURIComponent(item.id) + '/read');
                 item.is_read = true;
                 this.unreadCount = Math.max(0, this.unreadCount - 1);
             } catch (error) {
@@ -522,7 +480,7 @@ export function registerDashboard(Alpine) {
             this.markingAll = true;
             this.error = '';
             try {
-                await window.apiClient.post('/notifications/read-all');
+                await window.apiClient.post('/v1/notifications/read-all');
                 this.items = this.items.map(item => ({ ...item, is_read: true }));
                 this.unreadCount = 0;
             } catch (error) {

@@ -45,9 +45,10 @@
 }
 </script>
 
-<link rel="stylesheet" href="{{ asset('css/landing.css') }}">
+<link rel="stylesheet" href="{{ asset('css/landing.css') }}?v={{ filemtime(public_path('css/landing.css')) }}">
+<script src="{{ asset('js/landing.js') }}?v={{ filemtime(public_path('js/landing.js')) }}"></script>
 </head>
-<body>
+<body data-api-base="{{ rtrim(config('services.api.base_url'), '/') }}">
 
 <!-- NAV -->
 <nav class="nav">
@@ -55,14 +56,16 @@
     <div class="nav-logo-box">Z</div>
     <div class="nav-logo-text">ZAKU</div>
   </a>
-  <ul class="nav-links">
+  <ul class="nav-links" id="nav-links">
     <li><a href="#how">CARA KERJA</a></li>
     <li><a href="#features">FITUR</a></li>
     <li><a href="#pricing">HARGA</a></li>
+    <li><a href="#faq">FAQ</a></li>
   </ul>
   <div class="nav-right">
     <a href="{{ url('/login') }}" class="nav-login">MASUK</a>
     <a href="{{ url('/register') }}" class="nav-cta">COBA GRATIS →</a>
+    <button type="button" class="nav-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-links">☰</button>
   </div>
 </nav>
 
@@ -132,6 +135,22 @@
               </div>
               <div class="mini-tx-a">+Rp 6.500.000</div>
             </div>
+            <div class="mini-tx exp">
+              <div class="mini-tx-ico">🛵</div>
+              <div class="mini-tx-d">
+                <div class="mini-tx-n">Ojek ke kantor</div>
+                <div class="mini-tx-c">TRANSPORTASI</div>
+              </div>
+              <div class="mini-tx-a">-Rp 18.000</div>
+            </div>
+            <div class="mini-tx exp">
+              <div class="mini-tx-ico">☕</div>
+              <div class="mini-tx-d">
+                <div class="mini-tx-n">Kopi susu</div>
+                <div class="mini-tx-c">MAKANAN</div>
+              </div>
+              <div class="mini-tx-a">-Rp 22.000</div>
+            </div>
           </div>
         </div>
       </div>
@@ -139,12 +158,12 @@
   </div>
 
   <div class="hero-stats">
-    <div class="hero-stat reveal">
-      <div class="hs-num" id="stat-users">—</div>
+    <div class="hero-stat" hidden>
+      <div class="hs-num" data-stat="user_count">—</div>
       <div class="hs-label">PENGGUNA AKTIF</div>
     </div>
-    <div class="hero-stat reveal">
-      <div class="hs-num" id="stat-transactions">—</div>
+    <div class="hero-stat" hidden>
+      <div class="hs-num" data-stat="transaction_count">—</div>
       <div class="hs-label">TRANSAKSI TERCATAT</div>
     </div>
     <div class="hero-stat reveal">
@@ -179,7 +198,7 @@
   <div class="section">
     <div class="problem-grid">
       <div class="reveal">
-        <div class="eyebrow">THE PROBLEM</div>
+        <div class="eyebrow">MASALAHNYA</div>
         <h2 class="prob-heading">Kenapa kamu selalu <em>gagal</em> catat keuangan?</h2>
         <p class="prob-desc">Bukan karena kamu males. Tapi karena tool yang ada sekarang terlalu ribet untuk dipakai setiap hari.</p>
       </div>
@@ -216,11 +235,11 @@
 <div class="how-bg section-full" id="how">
   <div class="section-inner">
     <div class="section" style="padding-bottom:0">
-      <div class="eyebrow" style="color:rgba(255,255,255,.2)">HOW IT WORKS</div>
+      <div class="eyebrow" style="color:rgba(255,255,255,.68)">CARA KERJA</div>
       <h2 class="how-heading">Semudah kirim pesan.</h2>
       <p class="how-sub">Tiga langkah. Gak perlu tutorial. Langsung jalan.</p>
     </div>
-    <div style="padding: 0 var(--pad) clamp(80px,10vw,140px);">
+    <div style="padding: 0 var(--pad) var(--space);">
       <div class="steps-grid reveal">
         <div class="step-card">
           <div class="step-num">1</div>
@@ -260,13 +279,13 @@
     <div class="section">
       <div class="vs-grid">
         <div class="reveal">
-          <div class="eyebrow" style="color:rgba(17,16,16,.35)">COMPARISON</div>
+          <div class="eyebrow" style="color:var(--ink)">PERBANDINGAN</div>
           <h2 class="vs-heading">Beda banget sama bot chat biasa.</h2>
           <p class="vs-sub">Bot cuma bisa dengar dan catat. ZAKU bisa <strong>dengar, analisis, memperingatkan, dan kasih saran</strong> berdasarkan kondisi keuanganmu saat ini.</p>
-          <div class="sc-bubble ai" style="border-color:var(--ink);background:rgba(17,16,16,.08);color:rgba(17,16,16,.6);font-size:11px;max-width:100%">
+          <div class="sc-bubble ai" style="border-color:var(--ink);background:var(--white);color:var(--ink);font-size:13px;max-width:100%">
             "Eh, kamu udah hampir over budget buat transportasi bulan ini. Mau saya ingatkan tiap kali input di kategori ini?"
           </div>
-          <div style="margin-top:8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;color:rgba(17,16,16,.35)">ZAKU AI · INSIGHT PROAKTIF</div>
+          <div style="margin-top:8px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;color:rgba(17,16,16,.75)">ZAKU AI · INSIGHT PROAKTIF</div>
         </div>
         <div class="vs-table reveal">
           <div class="vs-head">
@@ -321,11 +340,11 @@
 <div class="feat-bg section-full" id="features">
   <div class="section-inner">
     <div class="section" style="padding-bottom:0">
-      <div class="eyebrow">FEATURES</div>
+      <div class="eyebrow">FITUR</div>
       <h2 class="feat-heading">Lebih dari <em>sekedar catat.</em></h2>
       <p class="feat-sub">Semua yang kamu butuh untuk kontrol keuangan ada di satu tempat.</p>
     </div>
-    <div style="padding: 0 var(--pad) clamp(80px,10vw,140px);">
+    <div style="padding: 0 var(--pad) var(--space);">
       <div class="feat-grid reveal">
         <div class="feat-card c-orange">
           <div class="feat-bg-num">01</div>
@@ -387,7 +406,7 @@
   <div class="section-inner">
     <div class="section">
       <div class="reveal">
-        <div class="eyebrow">SOCIAL PROOF</div>
+        <div class="eyebrow">TESTIMONI</div>
         <h2 class="testimonial-heading">Apa kata <em>pengguna ZAKU</em>?</h2>
       </div>
       <div class="testimonial-grid reveal">
@@ -437,12 +456,12 @@
         </div>
       </div>
       <div class="trust-stats reveal">
-        <div class="trust-stat">
-          <div class="trust-num">2,847</div>
+        <div class="trust-stat" hidden>
+          <div class="trust-num" data-stat="user_count">—</div>
           <div class="trust-label">Pengguna Aktif</div>
         </div>
-        <div class="trust-stat">
-          <div class="trust-num">142K+</div>
+        <div class="trust-stat" hidden>
+          <div class="trust-num" data-stat="transaction_count">—</div>
           <div class="trust-label">Transaksi Tercatat</div>
         </div>
         <div class="trust-stat">
@@ -465,14 +484,14 @@
   <div class="section-inner">
     <div class="section">
       <div class="reveal">
-        <div class="eyebrow price-eyebrow">PRICING</div>
+        <div class="eyebrow price-eyebrow">HARGA</div>
         <h2 class="price-heading">Pilih yang pas buat kamu.</h2>
         <p class="price-sub">Semua fitur inti gratis selamanya. Upgrade kalau butuh lebih.</p>
       </div>
       <div class="price-grid reveal">
         <div class="price-card">
           <div class="price-card-top">
-            <div class="p-plan">GRATIS <span class="p-badge">POPULER</span></div>
+            <div class="p-plan">GRATIS</div>
             <div class="p-price">Rp 0<span>/bln</span></div>
             <p class="p-desc">Cukup buat kebanyakan orang.</p>
           </div>
@@ -493,7 +512,7 @@
         </div>
         <div class="price-card popular">
           <div class="price-card-top">
-            <div class="p-plan">PRO</div>
+            <div class="p-plan">PRO <span class="p-badge">REKOMENDASI</span></div>
             <div class="p-price">Rp 49.000<span>/bln</span></div>
             <p class="p-desc">Buat power user yang butuh kontrol penuh.</p>
           </div>
@@ -539,29 +558,9 @@
 </div>
 
 <!-- ================================================================
-     FINAL CTA
-============================================================== -->
-<div class="cta-bg section-full">
-  <div class="section-inner">
-    <div class="section">
-      <div class="cta-inner reveal">
-        <div>
-          <h2 class="cta-heading">Mulai catat duit <em>hari ini.</em></h2>
-          <p class="cta-note">Gak perlu kartu kredit. Gak perlu setup lama. Cuma butuh 30 detik.</p>
-        </div>
-        <div class="cta-right">
-          <a href="{{ url('/register') }}" class="btn-cta-big">DAFTAR GRATIS SEKARANG →</a>
-          <a href="{{ url('/login') }}" class="btn-cta-login">SUDAH PUNYA AKUN? MASUK</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ================================================================
      FAQ SECTION
 ============================================================== -->
-<div class="faq-bg section-full">
+<div class="faq-bg section-full" id="faq">
   <div class="section-inner">
     <div class="section">
       <div class="reveal">
@@ -603,6 +602,26 @@
 </div>
 
 <!-- ================================================================
+     FINAL CTA
+============================================================== -->
+<div class="cta-bg section-full">
+  <div class="section-inner">
+    <div class="section">
+      <div class="cta-inner reveal">
+        <div>
+          <h2 class="cta-heading">Mulai catat duit <em>hari ini.</em></h2>
+          <p class="cta-note">Gak perlu kartu kredit. Gak perlu setup lama. Cuma butuh 30 detik.</p>
+        </div>
+        <div class="cta-right">
+          <a href="{{ url('/register') }}" class="btn-cta-big">DAFTAR GRATIS SEKARANG →</a>
+          <a href="{{ url('/login') }}" class="btn-cta-login">SUDAH PUNYA AKUN? MASUK</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
      FOOTER
 ============================================================== -->
 <footer class="footer">
@@ -614,42 +633,9 @@
     <li><a href="#features">Fitur</a></li>
     <li><a href="#pricing">Harga</a></li>
     <li><a href="/changelogs">Changelog</a></li>
-    <li><a href="/privacy">Kebijakan Privasi</a></li>
-    <li><a href="/terms">Syarat & Ketentuan</a></li>
   </ul>
   <div class="foot-copy">© 2026 ZAKU. Dibangun dengan ❤️ di Indonesia.</div>
 </footer>
 
-<script>
-// Reveal animation on scroll
-const revealElements = document.querySelectorAll('.reveal');
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('in');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
-
-revealElements.forEach(el => revealObserver.observe(el));
-
-// Fetch public stats for hero
-async function fetchPublicStats() {
-  try {
-    const res = await fetch('/api/v1/stats/public');
-    const data = await res.json();
-    if (data.data) {
-      const usersEl = document.getElementById('stat-users');
-      const txEl = document.getElementById('stat-transactions');
-      if (usersEl) usersEl.textContent = data.data.users_count?.toLocaleString('id-ID') || '—';
-      if (txEl) txEl.textContent = data.data.transactions_count?.toLocaleString('id-ID') || '—';
-    }
-  } catch (e) {
-    console.warn('Stats load failed:', e);
-  }
-}
-fetchPublicStats();
-</script>
 </body>
 </html>

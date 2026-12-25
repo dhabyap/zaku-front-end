@@ -38,10 +38,6 @@ export function registerAuth(Alpine) {
                 const msg = window.utils.parseApiError(error, 'Email atau kata sandi belum benar. Periksa kembali, lalu coba lagi.');
                 window.utils.showToast('error', msg, true);
             } finally { this.loading = false; }
-        },
-        demoLogin() {
-            window.auth.setUser({ name: 'Budi Santoso', email: 'budi@email.com' }, true);
-            window.location.href = '/dashboard';
         }
     }));
 
@@ -60,9 +56,16 @@ export function registerAuth(Alpine) {
             }
             this.loading = true;
             try {
-                await window.apiClient.post('/v1/auth/register', this.formData);
-                window.utils.showToast('success', 'Akun berhasil dibuat! Silakan masuk.');
-                setTimeout(() => { window.location.href = '/login'; }, 1500);
+                const res = await window.apiClient.post('/v1/auth/register', this.formData);
+                const { user, token, needs_verification: needsVerification } = res.data.data;
+                if (needsVerification) {
+                    window.location.assign('/verify-manual?email=' + encodeURIComponent(this.formData.email));
+                    return;
+                }
+                window.auth.setToken(token);
+                window.auth.setUser(user, false);
+                window.utils.showToast('success', 'Akun berhasil dibuat!');
+                window.location.assign('/dashboard');
             } catch (error) {
                 const msg = window.utils.parseApiError(error, 'Gagal membuat akun. Periksa kembali data Anda, lalu coba lagi.');
                 window.utils.showToast('error', msg, true);
@@ -81,10 +84,43 @@ export function registerAuth(Alpine) {
             try {
                 await window.apiClient.post('/v1/auth/forgot-password', { email: this.email });
                 this.sent = true;
-                window.utils.showToast('success', 'Tautan ubah kata sandi sudah dikirim ke email Anda.');
+                window.utils.showToast('success', 'Jika email terdaftar, tautan akan dikirim. Cek juga folder spam.', true);
             } catch (error) {
                 const msg = window.utils.parseApiError(error, 'Gagal mengirim tautan ubah kata sandi. Coba lagi.');
                 window.utils.showToast('error', msg, true);
+            } finally { this.loading = false; }
+        }
+    }));
+
+    // ── Auth: Reset Password ──
+    Alpine.data('resetPasswordForm', () => ({
+        formData: { email: '', token: '', password: '', password_confirmation: '' },
+        showPassword: false,
+        loading: false,
+        validLink: true,
+        init() {
+            const params = new URLSearchParams(window.location.hash.slice(1));
+            this.formData.email = params.get('email') || '';
+            this.formData.token = params.get('token') || '';
+            this.validLink = Boolean(this.formData.email && this.formData.token);
+            // Do not leave the token in the address bar or browser history.
+            window.history.replaceState(null, '', window.location.pathname);
+        },
+        async submit() {
+            if (this.loading) return;
+            if (this.formData.password.length < 8) {
+                window.utils.showToast('error', 'Kata sandi harus minimal 8 karakter.'); return;
+            }
+            if (this.formData.password !== this.formData.password_confirmation) {
+                window.utils.showToast('error', 'Konfirmasi kata sandi tidak sesuai.'); return;
+            }
+            this.loading = true;
+            try {
+                await window.apiClient.post('/v1/auth/reset-password', this.formData);
+                window.utils.showToast('success', 'Kata sandi berhasil diubah! Silakan masuk.');
+                setTimeout(() => { window.location.href = '/login'; }, 1500);
+            } catch (error) {
+                window.utils.showToast('error', window.utils.parseApiError(error, 'Gagal mengubah kata sandi. Coba lagi.'), true);
             } finally { this.loading = false; }
         }
     }));
@@ -146,7 +182,7 @@ export function registerAuth(Alpine) {
         errorMessage: 'Tautan verifikasi tidak valid atau sudah kadaluarsa.',
         async init() {
             const urlParams = new URLSearchParams(window.location.search);
-            const token = urlParams.get('token');
+            const token = urlParams.get('token') || urlParams.get('code');
             if (!token) {
                 this.status = 'error';
                 this.errorMessage = 'Token verifikasi tidak ditemukan di URL.';
@@ -154,7 +190,7 @@ export function registerAuth(Alpine) {
                 return;
             }
             try {
-                await window.apiClient.post('/v1/auth/verify-email', { email: '', code: token });
+                await window.apiClient.post('/v1/auth/verify-email', { email: urlParams.get('email') || '', code: token });
                 this.status = 'success';
                 window.utils.showToast('success', 'Email berhasil diverifikasi!');
                 setTimeout(() => {

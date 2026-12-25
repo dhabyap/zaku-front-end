@@ -73,9 +73,10 @@ class SecurityHeaders
 
         // Allow API origin for connect-src
         if ($apiBase) {
-            $apiOrigin = parse_url($apiBase, PHP_URL_SCHEME) . '://' . parse_url($apiBase, PHP_URL_HOST);
-            if ($apiOrigin) {
-                $directives['connect-src'][] = $apiOrigin;
+            $api = parse_url($apiBase);
+            if (! empty($api['scheme']) && ! empty($api['host'])) {
+                $directives['connect-src'][] = $api['scheme'] . '://' . $api['host']
+                    . (isset($api['port']) ? ':' . $api['port'] : '');
             }
         }
 
@@ -85,6 +86,17 @@ class SecurityHeaders
             $directives['script-src'][] = "'unsafe-inline'";
             $directives['script-src'][] = 'https://vitejs.dev';
             $directives['script-src'][] = 'https://cdn.jsdelivr.net';
+
+            // `npm run dev` writes its origin to public/hot; without this the
+            // browser blocks every Vite asset and pages render unstyled.
+            $viteOrigin = is_file(public_path('hot')) ? trim(file_get_contents(public_path('hot'))) : '';
+            if ($viteOrigin !== '') {
+                $directives['script-src'][] = $viteOrigin;
+                $directives['style-src'][] = $viteOrigin;
+                $directives['img-src'][] = $viteOrigin;
+                $directives['connect-src'][] = $viteOrigin;
+                $directives['connect-src'][] = preg_replace('/^http/', 'ws', $viteOrigin);
+            }
         }
 
         // Allow inline styles (required for many Blade components)

@@ -8,9 +8,9 @@
     ====================================================== --}}
     <div class="mi-header">
         <div class="mi-header-row">
-            <button class="mi-back-btn" onclick="window.history.back()">←</button>
+            <button class="mi-back-btn" @click="window.history.back()" aria-label="Kembali">←</button>
             <div>
-                <div class="mi-title"><strong>Input</strong> Manual<span style="color:var(--punch);font-style:normal">.</span></div>
+                <div class="mi-title"><strong>Input</strong> Manual<span style="color:var(--expense);font-style:normal">.</span></div>
                 <div class="mi-sub">ISI TRANSAKSI SECARA MANUAL</div>
             </div>
         </div>
@@ -79,7 +79,7 @@
         <div class="mi-cat-section">
             <div class="mi-cat-section-label">PILIH KATEGORI</div>
             <template x-if="categories.length === 0">
-                <div style="font-family:var(--font-mono);font-size:10px;color:rgba(17,16,16,.35);padding:12px 0;">Memuat kategori...</div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);padding:12px 0;">Memuat kategori...</div>
             </template>
             <div class="mi-cat-grid">
                 <template x-for="cat in categories" :key="cat.name">
@@ -90,7 +90,7 @@
                         <div class="mi-cat-name" x-text="cat.name"></div>
                     </button>
                 </template>
-                <button type="button" class="mi-cat-card add-new" @click="openQuickAdd()">
+                <button type="button" class="mi-cat-card add-new" x-show="isAdmin" x-cloak @click="openQuickAdd()">
                     <div class="mi-cat-ico" aria-hidden="true">+</div>
                     <div class="mi-cat-name">TAMBAH</div>
                 </button>
@@ -119,7 +119,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                 <span x-text="'SIMPAN ' + (txType === 'income' ? 'PEMASUKAN' : 'PENGELUARAN')">SIMPAN</span>
             </button>
-            <button class="mi-btn-cancel" onclick="window.history.back()">BATAL, KEMBALI</button>
+            <button class="mi-btn-cancel" @click="window.history.back()">BATAL, KEMBALI</button>
         </div>
 
     </div>

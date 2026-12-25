@@ -195,29 +195,16 @@ export function registerTransactions(Alpine) {
                 body.scrollTop = scrollPos;
             });
         },
+        // [{ key, page }]; page is null for a gap ("···")
         paginationNumbers() {
-            const total = this.lastPage;
-            const current = this.currentPage;
-            const delta = 1;
-            const range = [];
-            const rangeWithDots = [];
-            let l;
-
-            range.push(1);
-            for (let i = current - delta; i <= current + delta; i++) {
-                if (i < total && i > 1) range.push(i);
-            }
-            range.push(total);
-
-            for (let i of range) {
-                if (l) {
-                    if (i - l === 2) rangeWithDots.push(l + 1);
-                    else if (i - l !== 1) rangeWithDots.push('...');
-                }
-                rangeWithDots.push(i);
-                l = i;
-            }
-            return rangeWithDots;
+            const total = Math.max(1, this.lastPage || 1);
+            const pages = [...new Set([1, this.currentPage - 1, this.currentPage, this.currentPage + 1, total])]
+                .filter(p => p >= 1 && p <= total)
+                .sort((x, y) => x - y);
+            return pages.flatMap((page, i) => {
+                const gap = i > 0 && page - pages[i - 1] > 1;
+                return gap ? [{ key: 'gap-' + page, page: null }, { key: page, page }] : [{ key: page, page }];
+            });
         },
         setFilter(f, el) {
             this.filter = f;
@@ -228,9 +215,6 @@ export function registerTransactions(Alpine) {
         setSort(key, btn) {
             if (this.sortKey === key) this.sortAsc = !this.sortAsc;
             else { this.sortKey = key; this.sortAsc = false; }
-            document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            btn.textContent = key === 'date' ? (this.sortAsc ? '↑ TERLAMA' : '↓ TERBARU') : (this.sortAsc ? '↑ TERKECIL' : '↓ TERBESAR');
             this.fetchTransactions(1);
         },
         doSearch(v) {
@@ -246,31 +230,15 @@ export function registerTransactions(Alpine) {
             this.fetchTransactions(1);
         },
         async exportCsv() {
+            const params = {};
+            if (this.dateFrom) params.start_date = this.dateFrom;
+            if (this.dateTo) params.end_date = this.dateTo;
+            if (this.filter === 'income' || this.filter === 'expense') params.type = this.filter;
             try {
-                const params = new URLSearchParams();
-                if (this.dateFrom) params.append('start_date', this.dateFrom);
-                if (this.dateTo) params.append('end_date', this.dateTo);
-                if (this.filter === 'income' || this.filter === 'expense') {
-                    params.append('type', this.filter);
-                }
-
-                const url = '/v1/export/transactions-csv?' + params.toString();
-                const res = await window.apiClient.get(url, { responseType: 'blob' });
-                const blob = new Blob([res.data], { type: 'text/csv;charset=utf-8;' });
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(blob);
-                link.setAttribute('download', 'zaku-transactions-' + new Date().toISOString().slice(0, 10) + '.csv');
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                if (window.utils && window.utils.showToast) {
-                    window.utils.showToast('File CSV berhasil diunduh! 📄', 'success');
-                }
+                await window.utils.downloadCsv(params);
+                window.utils.showToast('success', 'File CSV berhasil diunduh! 📄');
             } catch (err) {
-                console.error('Export CSV error:', err);
-                if (window.utils && window.utils.showToast) {
-                    window.utils.showToast('Gagal mengunduh CSV. Coba lagi.', 'error');
-                }
+                window.utils.showToast('error', 'Gagal mengunduh CSV. Coba lagi.');
             }
         },
         filtered() {
@@ -319,8 +287,7 @@ export function registerTransactions(Alpine) {
         },
         formatDateInput(d) {
             if (!d) return '';
-            const date = new Date(d);
-            return date.toISOString().slice(0, 10);
+            return window.utils.localDate(d);
         },
         async fetchDetail() {
             try {
@@ -366,8 +333,10 @@ export function registerTransactions(Alpine) {
                     description: this.editDescription,
                     amount: Number(this.editAmount),
                     type: this.editType,
-                    transaction_date: this.editDate,
                 };
+                // Only when changed: the input has no time, so sending it would reset the time.
+                const originalDate = this.formatDateInput(this.transaction.transaction_date || this.transaction.created_at);
+                if (this.editDate && this.editDate !== originalDate) payload.transaction_date = this.editDate;
                 const res = await window.apiClient.put('/v1/transactions/' + this.id, payload);
                 const data = res.data.data;
                 this.transaction.category_name = data.category_name;
@@ -376,6 +345,8 @@ export function registerTransactions(Alpine) {
                 this.transaction.description = this.editDescription;
                 this.transaction.amount = Number(this.editAmount);
                 this.transaction.type = this.editType;
+                this.transaction.transaction_date = data.transaction_date || this.editDate;
+                this.transaction.date_formatted = data.date_formatted;
                 this.editing = false;
                 window.utils.showToast('success', 'Transaksi berhasil diperbarui!');
             } catch (e) {
@@ -416,13 +387,14 @@ export function registerTransactions(Alpine) {
         saved: false,
         allCategories: [],
         savedData: { icon: '💰', description: '', amount: 0, type: 'income' },
+        isAdmin: window.auth.getUser()?.role === 'admin',
         showQuickAdd: false,
         quickAddSaving: false,
         quickAddForm: { name: '', icon: '📌', type: 'expense' },
         quickAddIcons: ['☕', '🚗', '🛒', '🧾', '🎮', '💰', '📌', '🏠', '💊', '🎓', '✈️', '🐱', '👶', '💼', '🎁', '🔧', '📱', '🎬', '🏋️', '🎵', '📚', '🍕', '🛍️'],
         async init() {
             const today = new Date();
-            this.dateRaw = today.toISOString().split('T')[0];
+            this.dateRaw = window.utils.localDate(today);
             this.dateDisplay = this.formatDateID(this.dateRaw);
             await this.fetchCategories();
         },
@@ -482,7 +454,7 @@ export function registerTransactions(Alpine) {
         },
         setToday() {
             const today = new Date();
-            this.dateRaw = today.toISOString().split('T')[0];
+            this.dateRaw = window.utils.localDate(today);
             this.dateDisplay = this.formatDateID(this.dateRaw);
         },
         openQuickAdd() {
@@ -513,7 +485,7 @@ export function registerTransactions(Alpine) {
             this.selectedCat = '';
             this.txType = 'income';
             const today = new Date();
-            this.dateRaw = today.toISOString().split('T')[0];
+            this.dateRaw = window.utils.localDate(today);
             this.dateDisplay = this.formatDateID(this.dateRaw);
         },
         async submitForm() {
@@ -522,7 +494,7 @@ export function registerTransactions(Alpine) {
             if (!this.selectedCat) { window.utils.showToast('error', 'Pilih kategori transaksi!'); return; }
             this.loading = true;
             try {
-                const txDate = this.dateRaw || new Date().toISOString().split('T')[0];
+                const txDate = this.dateRaw || window.utils.localDate();
                 await window.apiClient.post('/v1/transactions', {
                     type: this.txType,
                     amount: this.amount,
@@ -547,6 +519,7 @@ export function registerTransactions(Alpine) {
     // ── Categories Management Page ──
 
     Alpine.data('categoriesPage', () => ({
+        isAdmin: window.auth.getUser()?.role === 'admin',
         categories: [],
         loading: false,
         filter: 'all',
@@ -709,23 +682,20 @@ export function registerTransactions(Alpine) {
                 const lastDay = this.getDaysInMonth(this.currentYear, this.currentMonth);
                 const endDate = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
 
-                const res = await window.apiClient.get('/v1/transactions', {
-                    params: {
-                        date_from: startDate,
-                        date_to: endDate,
-                        limit: 500,
-                    }
-                });
+                // The API returns at most 100 rows per page, so keep going until the month is complete.
+                const allTx = [];
+                const requestedMonth = startDate;
+                for (let page = 1, more = true; more; page++) {
+                    const res = await window.apiClient.get('/v1/transactions', {
+                        params: { date_from: startDate, date_to: endDate, limit: 100, page },
+                    });
+                    const payload = res.data.data || {};
+                    (payload.groups || []).forEach(group => allTx.push(...(group.transactions || [])));
+                    more = Boolean(payload.meta?.has_more);
+                }
 
-                const payload = res.data.data || {};
-                const groups = Array.isArray(payload) ? payload : (payload.groups || []);
-
-                let allTx = [];
-                groups.forEach(group => {
-                    if (Array.isArray(group.transactions)) {
-                        allTx = allTx.concat(group.transactions);
-                    }
-                });
+                // The user may have moved to another month in the meantime.
+                if (requestedMonth !== `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-01`) return;
 
                 this.transactions = allTx;
                 this.calculateDaySummary();
@@ -742,7 +712,7 @@ export function registerTransactions(Alpine) {
             this.transactions.forEach(tx => {
                 const date = tx.transaction_date || tx.date || tx.created_at;
                 if (!date) return;
-                const dateKey = date.substring(0, 10);
+                const dateKey = window.utils.localDate(date);
 
                 if (!summary[dateKey]) {
                     summary[dateKey] = { income: 0, expense: 0, count: 0 };
@@ -797,7 +767,7 @@ export function registerTransactions(Alpine) {
             this.selectedTransactions = this.transactions.filter(tx => {
                 const date = tx.transaction_date || tx.date || tx.created_at;
                 if (!date) return false;
-                return date.substring(0, 10) === dateKey;
+                return window.utils.localDate(date) === dateKey;
             });
         },
 

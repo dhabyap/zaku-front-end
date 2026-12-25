@@ -63,12 +63,12 @@
                 <span>Atur Budget</span>
                 <div class="menu-arr" aria-hidden="true">→</div>
             </button>
-            <a href="/budgets" class="menu-row" style="text-decoration:none;color:var(--ink);">
+            <a href="/budgets" class="menu-row" style="text-decoration:none;color:var(--text);">
                 <div class="menu-ico">📊</div>
                 <span>Kelola Budget</span>
                 <div class="menu-arr">→</div>
             </a>
-            <a href="/categories" class="menu-row" style="text-decoration:none;color:var(--ink);">
+            <a href="/categories" class="menu-row" style="text-decoration:none;color:var(--text);">
                 <div class="menu-ico">🏷️</div>
                 <span>Kelola Kategori</span>
                 <div class="menu-arr">→</div>
@@ -78,26 +78,21 @@
                 <span>Export Data CSV</span>
                 <div class="menu-arr" aria-hidden="true">→</div>
             </button>
-            <button type="button" class="menu-row" @click="window.utils.showToast('info', 'Fitur segera hadir! 🔔')">
+            <a href="/settings" class="menu-row" style="text-decoration:none;color:var(--text);">
                 <div class="menu-ico" aria-hidden="true">🔔</div>
                 <span>Notifikasi</span>
                 <div class="menu-arr" aria-hidden="true">→</div>
-            </button>
-            <a href="/changelogs" class="menu-row" style="text-decoration:none;color:var(--ink);">
+            </a>
+            <a href="/changelogs" class="menu-row" style="text-decoration:none;color:var(--text);">
                 <div class="menu-ico">📋</div>
                 <span>Update Zaku</span>
                 <div class="menu-arr">→</div>
             </a>
-            <button type="button" class="menu-row" @click="window.utils.showToast('info', 'Fitur segera hadir! 📊')">
+            <a href="/monthly-recap" class="menu-row" style="text-decoration:none;color:var(--text);">
                 <div class="menu-ico" aria-hidden="true">📊</div>
                 <span>Laporan Bulanan</span>
                 <div class="menu-arr" aria-hidden="true">→</div>
-            </button>
-            <button type="button" class="menu-row danger" @click="deleteAccount()">
-                <div class="menu-ico" aria-hidden="true">🗑️</div>
-                <span>Hapus Akun</span>
-                <div class="menu-arr" aria-hidden="true">→</div>
-            </button>
+            </a>
             <button type="button" class="menu-row danger" @click="logout()">
                 <div class="menu-ico" aria-hidden="true">↩</div>
                 <span>Keluar</span>
@@ -111,7 +106,7 @@
         <div class="modal-sheet">
             <div class="modal-head">
                 <div class="modal-head-title">// EDIT PROFIL</div>
-                <button class="modal-close" @click="closeModal('m-edit')">✕</button>
+                <button type="button" aria-label="Tutup" class="modal-close" @click="closeModal('m-edit')">✕</button>
             </div>
             <div class="field">
                 <label>NAMA LENGKAP</label>
@@ -130,11 +125,11 @@
         <div class="modal-sheet">
             <div class="modal-head">
                 <div class="modal-head-title">// ATUR BUDGET</div>
-                <button class="modal-close" @click="closeModal('m-budget')">✕</button>
+                <button type="button" aria-label="Tutup" class="modal-close" @click="closeModal('m-budget')">✕</button>
             </div>
             <div class="field">
                 <label>BUDGET BULANAN (RP)</label>
-                <input type="number" x-model="budgetInput">
+                <input type="number" inputmode="numeric" min="0" x-model="budgetInput">
             </div>
             <button class="btn-main" @click="saveBudget()">SIMPAN BUDGET →</button>
         </div>

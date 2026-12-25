@@ -1,1 +1,1 @@
-<div class="toast" id="toast-el"></div>
+<div class="toast" id="toast-el" role="status" aria-live="polite"></div>

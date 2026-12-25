@@ -73,6 +73,7 @@ export function registerRecap(Alpine) {
                 this.currentYear = yearParam;
             } else {
                 const prevMonth = new Date();
+                prevMonth.setDate(1); // on the 31st, setMonth() would skip a short month
                 prevMonth.setMonth(prevMonth.getMonth() - 1);
                 this.currentMonth = prevMonth.getMonth() + 1;
                 this.currentYear = prevMonth.getFullYear();

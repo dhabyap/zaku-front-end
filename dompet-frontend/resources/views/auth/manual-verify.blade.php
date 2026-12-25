@@ -6,8 +6,8 @@
         <div
             style="max-width:400px;width:100%;margin:0 auto;background:var(--paper);border:var(--border);box-shadow:var(--bs-xl);padding:28px 24px;">
             <div style="text-align:center;margin-bottom:20px;">
-                <div class="reg-title" style="font-size:24px;color:var(--ink);margin-bottom:8px;">Verifikasi Manual</div>
-                <div style="font-family:var(--font-mono);font-size:11px;color:rgba(17,16,16,.5);line-height:1.6;">
+                <div class="reg-title" style="font-size:24px;color:var(--text);margin-bottom:8px;">Verifikasi Manual</div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);line-height:1.6;">
                     Masukkan email Anda dan kode verifikasi yang Anda terima untuk mengaktifkan akun.
                 </div>
             </div>

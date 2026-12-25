@@ -9,8 +9,8 @@
                     <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
             </div>
-            <div class="reg-title" style="font-size:24px;color:var(--ink);margin-bottom:8px;">Verifikasi Email</div>
-            <div style="font-family:var(--font-mono);font-size:11px;color:rgba(17,16,16,.5);line-height:1.6;">
+            <div class="reg-title" style="font-size:24px;color:var(--text);margin-bottom:8px;">Verifikasi Email</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);line-height:1.6;">
                 Terima kasih telah mendaftar! Sebelum memulai, harap verifikasi alamat email Anda dengan mengklik tautan yang baru saja kami kirimkan.
             </div>
         </div>
